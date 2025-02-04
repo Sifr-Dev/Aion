@@ -1,2 +1,4 @@
 // Aion prototype entry point (the runtime).
-console.log("not implemented yet");
+const arg = process.argv[2];
+if (arg === "--version") {
+  console.log("Aion 0.1.0-proto");
