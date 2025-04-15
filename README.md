@@ -1,7 +1,2 @@
-
-
-## Prototype status
-
-The prototype builds and prints its banner; the full implementation follows.
-
-Prototype work toward the runtime.
+# continuum
+TypeScript durable execution framework for resilient application workflows
