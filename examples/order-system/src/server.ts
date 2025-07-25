@@ -53,6 +53,11 @@ async function route(request: IncomingMessage, response: ServerResponse): Promis
   const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
   const method = request.method ?? "GET";
 
+  if (method === "POST" && !trustedMutation(request)) {
+    sendJson(response, 403, { error: "untrusted mutation request" });
+    return;
+  }
+
   if (method === "GET" && url.pathname === "/api/health") {
     sendJson(response, 200, { ok: true, framework: "continuum", recoveredAtStartup: recovered });
     return;
@@ -101,98 +106,3 @@ async function route(request: IncomingMessage, response: ServerResponse): Promis
       byStatus,
       totalEvents: runs.reduce((total, run) => total + run.eventCount, 0),
       inventory: services.inventorySnapshot(),
-      effects: services.effectLog().slice(-80).reverse(),
-    });
-    return;
-  }
-
-  if (method === "POST" && url.pathname === "/api/recover") {
-    sendJson(response, 200, { recovered: await runtime.recover() });
-    return;
-  }
-
-  if (method === "GET") {
-    await serveStatic(url.pathname, response);
-    return;
-  }
-
-  sendJson(response, 404, { error: "not found" });
-}
-
-function normalizeOrder(body: Record<string, unknown>): OrderInput {
-  const amount = Number(body.amount ?? 249);
-  const quantity = Number(body.quantity ?? 1);
-  const sku = typeof body.sku === "string" ? body.sku : "sku-keyboard";
-  return {
-    orderId: typeof body.orderId === "string" && body.orderId ? body.orderId : `ord_${randomUUID().slice(0, 8)}`,
-    customerId: typeof body.customerId === "string" && body.customerId ? body.customerId : "customer@example.com",
-    amount,
-    currency: typeof body.currency === "string" ? body.currency : "USD",
-    items: [{ sku, quantity: Math.max(1, Math.floor(quantity)) }],
-    chaos: isChaosMode(body.chaos) ? body.chaos : "none",
-  };
-}
-
-function isChaosMode(value: unknown): value is OrderInput["chaos"] {
-  return value === "none" || value === "flaky-payment" || value === "payment-outage" || value === "inventory-outage" || value === "slow-payment";
-}
-
-async function readJson(request: IncomingMessage): Promise<Record<string, unknown>> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of request) {
-    size += chunk.length;
-    if (size > 64 * 1024) {
-      request.destroy();
-      throw new Error("request body exceeds 64 KiB");
-    }
-    chunks.push(Buffer.from(chunk));
-  }
-  if (chunks.length === 0) return {};
-  const text = Buffer.concat(chunks).toString("utf8");
-  if (!text.trim()) return {};
-  const parsed = JSON.parse(text) as unknown;
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error("request body must be a JSON object");
-  return parsed as Record<string, unknown>;
-}
-
-function sendJson(response: ServerResponse, status: number, value: unknown): void {
-  response.writeHead(status, {
-    "content-type": "application/json; charset=utf-8",
-    "cache-control": "no-store",
-  });
-  response.end(JSON.stringify(value));
-}
-
-async function serveStatic(pathname: string, response: ServerResponse): Promise<void> {
-  const requested = pathname === "/" ? "/index.html" : pathname;
-  const filePath = normalize(join(publicDir, requested));
-  if (!filePath.startsWith(publicDir)) {
-    sendJson(response, 403, { error: "forbidden" });
-    return;
-  }
-
-  try {
-    const content = await readFile(filePath);
-    response.writeHead(200, {
-      "content-type": contentType(extname(filePath)),
-      "cache-control": "no-store",
-    });
-    response.end(content);
-  } catch {
-    const content = await readFile(join(publicDir, "index.html"));
-    response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-    response.end(content);
-  }
-}
-
-function contentType(extension: string): string {
-  switch (extension) {
-    case ".html": return "text/html; charset=utf-8";
-    case ".css": return "text/css; charset=utf-8";
-    case ".js": return "text/javascript; charset=utf-8";
-    case ".svg": return "image/svg+xml";
-    case ".png": return "image/png";
-    default: return "application/octet-stream";
-  }
-}
