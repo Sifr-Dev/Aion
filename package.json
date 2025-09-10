@@ -9,15 +9,15 @@
     "examples/order-system"
   ],
   "scripts": {
-    "build": "npm run build --workspace @continuum/core && npm run build --workspace @continuum/sqlite && npm run build --workspace @continuum/cli && npm run build --workspace @continuum/order-system-demo",
+    "build": "npm run build --workspace @continuum/core && npm run build --workspace @continuum/sqlite && npm run build --workspace @continuum/postgres && npm run build --workspace @continuum/cli && npm run build --workspace @continuum/order-system-demo",
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run build --workspace @continuum/core && npm run build --workspace @continuum/sqlite && npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build --workspace @continuum/core && npm run build --workspace @continuum/sqlite && npm run build --workspace @continuum/postgres && npm run typecheck --workspaces --if-present",
     "demo": "npm run dev --workspace @continuum/order-system-demo"
   },
   "devDependencies": {
-    "@types/node": "22.15.17",
-    "tsx": "4.19.4",
-    "typescript": "5.8.3"
+    "@types/node": "24.3.1",
+    "tsx": "4.20.5",
+    "typescript": "5.9.2"
   },
   "engines": {
     "node": ">=22.5.0"
