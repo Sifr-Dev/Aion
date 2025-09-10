@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx src/server.ts",
+    "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "build": "tsc -p tsconfig.json"
   },
@@ -14,8 +15,8 @@
     "@continuum/sqlite": "0.1.0"
   },
   "devDependencies": {
-    "@types/node": "^22.15.2",
-    "tsx": "^4.19.3",
-    "typescript": "^5.8.3"
+    "@types/node": "^24.3.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.9.0-dev.20250219"
   }
 }

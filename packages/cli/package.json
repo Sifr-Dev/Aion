@@ -25,11 +25,12 @@
   },
   "dependencies": {
     "@continuum/core": "0.1.0",
+    "@continuum/postgres": "0.1.0",
     "@continuum/sqlite": "0.1.0"
   },
   "devDependencies": {
-    "@types/node": "^22.15.2",
-    "tsx": "^4.19.3",
-    "typescript": "^5.8.3"
+    "@types/node": "^24.3.1",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
   }
 }
