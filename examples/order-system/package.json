@@ -15,8 +15,8 @@
     "@continuum/sqlite": "0.1.0"
   },
   "devDependencies": {
-    "@types/node": "^24.10.0",
-    "tsx": "^4.19.4",
-    "typescript": "^5.9.0-dev.20250219"
+    "@types/node": "^25.0.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
   }
 }
