@@ -2,7 +2,7 @@
   "name": "continuum",
   "version": "0.1.0",
   "private": true,
-  "description": "TypeScript durable execution framework for resilient application workflows",
+  "description": "Aion: TypeScript durable execution framework for resilient application workflows",
   "type": "module",
   "workspaces": [
     "packages/*",
@@ -16,9 +16,9 @@
     "bench": "npm run bench --workspace @continuum/bench"
   },
   "devDependencies": {
-    "@types/node": "25.8.0",
-    "tsx": "4.22.0",
-    "typescript": "^6.0.0-dev.20250801"
+    "@types/node": "25.9.3",
+    "tsx": "4.22.4",
+    "typescript": "^6.0.3"
   },
   "engines": {
     "node": ">=22.5.0"
