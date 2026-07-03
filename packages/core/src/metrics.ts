@@ -1,4 +1,4 @@
-import type { ContinuumEvent, RunState, RuntimeObserver } from "./types.js";
+import type { AionEvent, RunState, RuntimeObserver } from "./types.js";
 
 const DURATION_BUCKETS_MS = [5, 10, 25, 50, 100, 250, 500, 1_000, 2_500, 5_000, 10_000];
 
@@ -28,12 +28,12 @@ interface DurationSeries {
  * deployments that is exactly the owning worker's execution activity, which is
  * what operator alerting wants.
  */
-export class ContinuumMetrics implements RuntimeObserver {
+export class AionMetrics implements RuntimeObserver {
   private readonly stepExecutions = new Map<string, Map<string, number>>();
   private readonly stepDurations = new Map<string, DurationSeries>();
   private readonly runCompletions = new Map<string, Map<string, number>>();
 
-  onEvent(event: ContinuumEvent): void {
+  onEvent(event: AionEvent): void {
     if (event.type !== "step.succeeded" && event.type !== "step.failed" && event.type !== "step.interrupted") return;
     const step = typeof event.data.step === "string" ? event.data.step : "unknown";
     const outcome = event.type === "step.succeeded" ? "succeeded" : event.type === "step.failed" ? "failed" : "interrupted";
@@ -61,21 +61,21 @@ export class ContinuumMetrics implements RuntimeObserver {
 
   textFormat(): string {
     const lines: string[] = [
-      "# HELP continuum_step_executions_total Step execution outcomes observed by this worker.",
-      "# TYPE continuum_step_executions_total counter",
+      "# HELP aion_step_executions_total Step execution outcomes observed by this worker.",
+      "# TYPE aion_step_executions_total counter",
     ];
     for (const [workflowStep, outcomes] of [...this.stepExecutions.entries()].sort()) {
       const slash = workflowStep.indexOf("/");
       const workflow = workflowStep.slice(0, slash);
       const step = workflowStep.slice(slash + 1);
       for (const [outcome, count] of [...outcomes.entries()].sort()) {
-        lines.push(`continuum_step_executions_total{workflow="${escapeLabel(workflow)}",step="${escapeLabel(step)}",outcome="${escapeLabel(outcome)}"} ${count}`);
+        lines.push(`aion_step_executions_total{workflow="${escapeLabel(workflow)}",step="${escapeLabel(step)}",outcome="${escapeLabel(outcome)}"} ${count}`);
       }
     }
 
     lines.push(
-      "# HELP continuum_step_duration_ms Step execution duration observed by this worker.",
-      "# TYPE continuum_step_duration_ms histogram",
+      "# HELP aion_step_duration_ms Step execution duration observed by this worker.",
+      "# TYPE aion_step_duration_ms histogram",
     );
     for (const [workflowStep, series] of [...this.stepDurations.entries()].sort()) {
       const slash = workflowStep.indexOf("/");
@@ -86,19 +86,19 @@ export class ContinuumMetrics implements RuntimeObserver {
       series.buckets.forEach((count, index) => {
         cumulative += count;
         const bound = index < DURATION_BUCKETS_MS.length ? String(DURATION_BUCKETS_MS[index]) : "+Inf";
-        lines.push(`continuum_step_duration_ms_bucket{${labels},le="${bound}"} ${cumulative}`);
+        lines.push(`aion_step_duration_ms_bucket{${labels},le="${bound}"} ${cumulative}`);
       });
-      lines.push(`continuum_step_duration_ms_sum{${labels}} ${series.sum}`);
-      lines.push(`continuum_step_duration_ms_count{${labels}} ${series.count}`);
+      lines.push(`aion_step_duration_ms_sum{${labels}} ${series.sum}`);
+      lines.push(`aion_step_duration_ms_count{${labels}} ${series.count}`);
     }
 
     lines.push(
-      "# HELP continuum_runs_completed_total Workflow runs reaching a terminal status on this worker.",
-      "# TYPE continuum_runs_completed_total counter",
+      "# HELP aion_runs_completed_total Workflow runs reaching a terminal status on this worker.",
+      "# TYPE aion_runs_completed_total counter",
     );
     for (const [workflow, statuses] of [...this.runCompletions.entries()].sort()) {
       for (const [status, count] of [...statuses.entries()].sort()) {
-        lines.push(`continuum_runs_completed_total{workflow="${escapeLabel(workflow)}",status="${escapeLabel(status)}"} ${count}`);
+        lines.push(`aion_runs_completed_total{workflow="${escapeLabel(workflow)}",status="${escapeLabel(status)}"} ${count}`);
       }
     }
     return `${lines.join("\n")}\n`;

@@ -5,7 +5,7 @@
 // Usage: tsx integrity-writer.ts <db-file> <writer-id> <batches> <per-batch>
 // Prints one JSON line: { "ok": true, "appended": n, "writer": "..." }.
 
-import { IntegrityJournal } from "@continuum/core";
+import { IntegrityJournal } from "@aion/core";
 import { SqliteJournal } from "../../sqlite/src/index.js";
 
 const [filename, writerId, batchesRaw, perBatchRaw] = process.argv.slice(2);

@@ -1,7 +1,7 @@
 {
-  "name": "@continuum/sqlite",
+  "name": "@aion/sqlite",
   "version": "0.1.0",
-  "description": "SQLite journal adapter for Continuum durable workflows",
+  "description": "SQLite journal adapter for Aion durable workflows",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,13 +21,13 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@continuum/core": "0.1.0",
-    "better-sqlite3": "^12.5.0"
+    "@aion/core": "0.1.0",
+    "better-sqlite3": "^12.11.1"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",
-    "@types/node": "^25.0.3",
-    "tsx": "^4.21.0",
-    "typescript": "^6.0.0-dev.20250801"
+    "@types/node": "^26.1.0",
+    "tsx": "^4.22.5",
+    "typescript": "^7.0.1-rc"
   }
 }

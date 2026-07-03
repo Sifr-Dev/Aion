@@ -4,10 +4,10 @@ import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import pg from "pg";
-import { IntegrityJournal, RunAlreadyExistsError, verifyEventChain } from "@continuum/core";
+import { IntegrityJournal, RunAlreadyExistsError, verifyEventChain } from "@aion/core";
 import { PostgresJournal } from "../src/index.js";
 
-const connectionString = process.env.CONTINUUM_POSTGRES_TEST_URL;
+const connectionString = process.env.AION_POSTGRES_TEST_URL;
 const postgresTest = connectionString ? test : test.skip;
 const testDir = dirname(new URL(import.meta.url).pathname);
 /** Repo-local tsx, so the fixture compiles exactly like the test that spawns it. */
@@ -19,7 +19,7 @@ const tsxBin = join(testDir, "../../../node_modules/.bin/tsx");
  * "history rewritten outside the chain". These tests therefore run in their own
  * schema, on a private search_path, so the chain they exercise is their own.
  */
-export const INTEGRITY_SCHEMA = "continuum_integrity_it";
+export const INTEGRITY_SCHEMA = "aion_integrity_it";
 
 /** Pool config that puts every connection in the isolated schema. */
 function isolated(): { connectionString: string; options: string } {
@@ -121,7 +121,7 @@ postgresTest("deleting the newest rows is detected through the durable Postgres 
     // last global event is what matters. Delete the global maximum instead.
     const last = await journal.allEvents();
     const lastSeq = last.at(-1)!.seq;
-    await admin.query("DELETE FROM continuum_events WHERE seq = $1", [lastSeq]);
+    await admin.query("DELETE FROM aion_events WHERE seq = $1", [lastSeq]);
 
     const report = await integrity.verify();
     assert.equal(report.ok, false);
@@ -221,8 +221,8 @@ function runWriterProcess(writerId: string, batches: number): Promise<{ ok: bool
       cwd: testDir,
       env: {
         ...process.env,
-        CONTINUUM_POSTGRES_TEST_URL: connectionString as string,
-        CONTINUUM_INTEGRITY_SCHEMA: INTEGRITY_SCHEMA,
+        AION_POSTGRES_TEST_URL: connectionString as string,
+        AION_INTEGRITY_SCHEMA: INTEGRITY_SCHEMA,
       },
       stdio: ["ignore", "pipe", "pipe"],
     });

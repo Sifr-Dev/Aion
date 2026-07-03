@@ -6,13 +6,13 @@ import { PostgresJournal } from "../src/index.js";
 /**
  * These tests require a PostgreSQL server and are skipped without it:
  *
- *   CONTINUUM_POSTGRES_TEST_URL=postgres://user:pass@host:5432/db \
- *     npm test --workspace @continuum/postgres
+ *   AION_POSTGRES_TEST_URL=postgres://user:pass@host:5432/db \
+ *     npm test --workspace @aion/postgres
  *
  * CI provides the server (see .github/workflows/ci.yml); there is no
  * in-process substitute for PostgreSQL's statement clock.
  */
-const connectionString = process.env.CONTINUUM_POSTGRES_TEST_URL;
+const connectionString = process.env.AION_POSTGRES_TEST_URL;
 const postgresTest = connectionString ? test : test.skip;
 
 /** Shifts only this process's `Date.now`, the clock the old lease code trusted. */

@@ -1,4 +1,4 @@
-import type { RunState, RunStatus, StepState } from "@continuum/core";
+import type { RunState, RunStatus, StepState } from "@aion/core";
 
 /**
  * Operator-facing classification of a run.

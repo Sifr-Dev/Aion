@@ -1,10 +1,10 @@
 import type { JsonObject, JsonValue, SerializedError } from "./types.js";
 
-export class ContinuumError extends Error {
+export class AionError extends Error {
   readonly code: string;
   readonly details?: JsonObject;
 
-  constructor(message: string, code = "CONTINUUM_ERROR", details?: JsonObject) {
+  constructor(message: string, code = "AION_ERROR", details?: JsonObject) {
     super(message);
     this.name = new.target.name;
     this.code = code;
@@ -12,43 +12,43 @@ export class ContinuumError extends Error {
   }
 }
 
-export class WorkflowValidationError extends ContinuumError {
+export class WorkflowValidationError extends AionError {
   constructor(message: string, details?: JsonObject) {
     super(message, "WORKFLOW_VALIDATION_ERROR", details);
   }
 }
 
-export class RunAlreadyExistsError extends ContinuumError {
+export class RunAlreadyExistsError extends AionError {
   constructor(runId: string) {
     super(`Run "${runId}" already exists`, "RUN_ALREADY_EXISTS", { runId });
   }
 }
 
-export class StepTimeoutError extends ContinuumError {
+export class StepTimeoutError extends AionError {
   constructor(stepName: string, timeoutMs: number) {
     super(`Step "${stepName}" timed out after ${timeoutMs}ms`, "STEP_TIMEOUT", { stepName, timeoutMs });
   }
 }
 
-export class StepInterruptedError extends ContinuumError {
+export class StepInterruptedError extends AionError {
   constructor(stepName: string, reason = "The worker stopped before the step outcome was recorded") {
     super(`Step "${stepName}" was interrupted: ${reason}`, "STEP_INTERRUPTED", { stepName, reason });
   }
 }
 
-export class RunCancelledError extends ContinuumError {
+export class RunCancelledError extends AionError {
   constructor(runId: string) {
     super(`Run "${runId}" was cancelled`, "RUN_CANCELLED", { runId });
   }
 }
 
-export class WorkerLeaseLostError extends ContinuumError {
+export class WorkerLeaseLostError extends AionError {
   constructor(runId: string) {
     super(`Worker lease for run "${runId}" was lost`, "WORKER_LEASE_LOST", { runId });
   }
 }
 
-export class JournalUnavailableError extends ContinuumError {
+export class JournalUnavailableError extends AionError {
   constructor(message = "The workflow journal is temporarily unavailable", options?: { cause?: unknown }) {
     super(message, "JOURNAL_UNAVAILABLE");
     this.name = new.target.name;
@@ -64,7 +64,7 @@ export class JournalUnavailableError extends ContinuumError {
  * workflow's idempotency key at the remote service.
  */
 export function isJournalError(error: unknown): boolean {
-  if (error instanceof ContinuumError) return true;
+  if (error instanceof AionError) return true;
   if (typeof error !== "object" || error === null) return false;
   const code = (error as { code?: unknown }).code;
   return typeof code === "string" && (
@@ -74,7 +74,7 @@ export function isJournalError(error: unknown): boolean {
   );
 }
 
-export class CompensationError extends ContinuumError {
+export class CompensationError extends AionError {
   constructor(stepName: string, causeMessage: string) {
     super(`Compensation for step "${stepName}" failed: ${causeMessage}`, "COMPENSATION_FAILED", {
       stepName,

@@ -6,9 +6,9 @@ import { projectRun, summarizeRun } from "./projection.js";
 import type {
   AnyStepDefinition,
   AnyWorkflowDefinition,
-  ContinuumEvent,
+  AionEvent,
   JsonObject,
-  NewContinuumEvent,
+  NewAionEvent,
   RunLease,
   RunSnapshot,
   RunState,
@@ -277,7 +277,7 @@ export class WorkflowRuntime<Context = unknown> {
             runId,
             metadata: {
               ...(schedule.metadata ?? {}),
-              continuumScheduled: true,
+              aionScheduled: true,
               scheduleWindow: windowStart,
             },
           });
@@ -435,7 +435,7 @@ export class WorkflowRuntime<Context = unknown> {
     return result;
   }
 
-  async getEvents(runId: string): Promise<ContinuumEvent[]> {
+  async getEvents(runId: string): Promise<AionEvent[]> {
     return this.journal.events(runId);
   }
 
@@ -527,13 +527,13 @@ export class WorkflowRuntime<Context = unknown> {
     ]);
   }
 
-  private async append(events: readonly NewContinuumEvent[], leaseOverride?: RunLease): Promise<ContinuumEvent[]> {
+  private async append(events: readonly NewAionEvent[], leaseOverride?: RunLease): Promise<AionEvent[]> {
     const lease = leaseOverride ?? (events.length > 0 ? this.activeLeases.get(events[0]?.runId ?? "") : undefined);
     // Track durable writes so close() can let an in-flight outcome settle
     // before the journal itself is closed.
     const write = this.journal.append(events, lease ? { lease } : undefined);
     this.pendingWrites.add(write);
-    let rows: ContinuumEvent[];
+    let rows: AionEvent[];
     try {
       rows = await write;
     } finally {
@@ -552,7 +552,7 @@ export class WorkflowRuntime<Context = unknown> {
   }
 
   /** Persist an already-computed outcome without executing user code again. */
-  private async appendOutcome(event: NewContinuumEvent, lease: RunLease | undefined): Promise<void> {
+  private async appendOutcome(event: NewAionEvent, lease: RunLease | undefined): Promise<void> {
     let delayMs = 10;
     for (let attempt = 0; attempt < 8; attempt += 1) {
       try {
@@ -1069,7 +1069,7 @@ export class WorkflowRuntime<Context = unknown> {
     state: RunState,
   ): Promise<boolean> {
     const byName = new Map(workflow.steps.map((step) => [step.name, step]));
-    const events: NewContinuumEvent[] = [];
+    const events: NewAionEvent[] = [];
 
     for (const stepState of Object.values(state.steps)) {
       if (stepState.status !== "running") continue;

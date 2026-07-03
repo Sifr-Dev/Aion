@@ -6,11 +6,11 @@ import {
   defineStep,
   defineWorkflow,
 } from "../src/index.js";
-import type { AppendEventOptions, ContinuumEvent, ContinuumEventType, NewContinuumEvent } from "../src/index.js";
+import type { AppendEventOptions, AionEvent, AionEventType, NewAionEvent } from "../src/index.js";
 
 class OutageJournal extends MemoryJournal {
   private unavailable = true;
-  constructor(private readonly failures: ContinuumEventType[]) {
+  constructor(private readonly failures: AionEventType[]) {
     super();
   }
 
@@ -18,7 +18,7 @@ class OutageJournal extends MemoryJournal {
     this.unavailable = false;
   }
 
-  override async append(events: readonly NewContinuumEvent[], options: AppendEventOptions = {}): Promise<ContinuumEvent[]> {
+  override async append(events: readonly NewAionEvent[], options: AppendEventOptions = {}): Promise<AionEvent[]> {
     if (this.unavailable && events.some((event) => this.failures.includes(event.type))) {
       const error = new Error("database is locked") as Error & { code: string };
       error.code = "SQLITE_BUSY";

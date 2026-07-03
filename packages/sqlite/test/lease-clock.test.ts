@@ -10,7 +10,7 @@ import { SqliteJournal } from "../src/index.js";
 const __dirname = dirname(new URL(import.meta.url).pathname);
 
 function withTempJournal(run: (filename: string) => Promise<void>): Promise<void> {
-  const directory = mkdtempSync(join(tmpdir(), "continuum-lease-clock-"));
+  const directory = mkdtempSync(join(tmpdir(), "aion-lease-clock-"));
   return (async () => {
     try {
       await run(join(directory, "events.db"));
@@ -239,7 +239,7 @@ test("busyTimeoutMs bounds how long a blocked acquisition waits", async () => {
     const holder = new Database(filename);
     try {
       holder.exec("BEGIN IMMEDIATE");
-      holder.prepare("INSERT INTO continuum_runs (run_id, created_at) VALUES (?, ?)").run("blocker", Date.now());
+      holder.prepare("INSERT INTO aion_runs (run_id, created_at) VALUES (?, ?)").run("blocker", Date.now());
 
       const started = Date.now();
       await assert.rejects(() => journal.acquireRunLease("run", "worker", 5_000), /locked/i);

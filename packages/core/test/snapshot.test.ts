@@ -7,14 +7,14 @@ import {
   defineStep,
   defineWorkflow,
   projectRun,
-  type ContinuumEvent,
-  type ContinuumEventType,
-  type NewContinuumEvent,
+  type AionEvent,
+  type AionEventType,
+  type NewAionEvent,
   type RunSnapshot,
   type WorkflowJournal,
 } from "../src/index.js";
 
-function created(runId: string): NewContinuumEvent {
+function created(runId: string): NewAionEvent {
   return {
     runId,
     workflowName: "wf",
@@ -28,15 +28,15 @@ function created(runId: string): NewContinuumEvent {
   };
 }
 
-function custom(runId: string, note: number): NewContinuumEvent {
-  return { runId, workflowName: "wf", type: "custom", data: { note } } as NewContinuumEvent;
+function custom(runId: string, note: number): NewAionEvent {
+  return { runId, workflowName: "wf", type: "custom", data: { note } } as NewAionEvent;
 }
 
-function succeeded(runId: string): NewContinuumEvent {
-  return { runId, workflowName: "wf", type: "run.succeeded", data: { output: { ok: true } } } as NewContinuumEvent;
+function succeeded(runId: string): NewAionEvent {
+  return { runId, workflowName: "wf", type: "run.succeeded", data: { output: { ok: true } } } as NewAionEvent;
 }
 
-async function seededHistory(runId: string, count: number): Promise<{ journal: MemoryJournal; events: ContinuumEvent[] }> {
+async function seededHistory(runId: string, count: number): Promise<{ journal: MemoryJournal; events: AionEvent[] }> {
   const journal = new MemoryJournal();
   await journal.append([created(runId)]);
   await journal.append(Array.from({ length: count }, (_, i) => custom(runId, i)));

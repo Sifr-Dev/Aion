@@ -6,18 +6,18 @@ import {
   stableStringify,
   stripIntegrity,
   verifyEventChain,
-  type ContinuumEvent,
-  type NewContinuumEvent,
+  type AionEvent,
+  type NewAionEvent,
 } from "../src/index.js";
 
-function event(seq: number, overrides: Partial<NewContinuumEvent> = {}): NewContinuumEvent {
+function event(seq: number, overrides: Partial<NewAionEvent> = {}): NewAionEvent {
   return {
     runId: "run-1",
     workflowName: "wf",
     type: "step.succeeded",
     data: { output: seq },
     ...overrides,
-  } as NewContinuumEvent;
+  } as NewAionEvent;
 }
 
 test("stableStringify is key-order independent", () => {
@@ -41,7 +41,7 @@ test("a fresh chain verifies", async () => {
 test("tampering with event content is detected", async () => {
   const journal = new IntegrityJournal(new MemoryJournal());
   const appended = await journal.append([event(0), event(1), event(2)]);
-  const tampered = structuredClone(appended) as ContinuumEvent[];
+  const tampered = structuredClone(appended) as AionEvent[];
   (tampered[1]!.data as Record<string, unknown>).output = 999;
   const report = verifyEventChain(tampered);
   assert.equal(report.ok, false);
@@ -200,7 +200,7 @@ test("appending to a truncated store is refused instead of forking the chain", a
 test("code cannot append pre-stamped events or nest decorators", async () => {
   const journal = new IntegrityJournal(new MemoryJournal());
   const stamped = { ...event(0), data: { output: 0, __integrity: { i: 0, prev: "x", hash: "y" } } };
-  await assert.rejects(() => journal.append([stamped as NewContinuumEvent]), /already contains an integrity link/);
+  await assert.rejects(() => journal.append([stamped as NewAionEvent]), /already contains an integrity link/);
 
   const nested = new IntegrityJournal(journal);
   await assert.rejects(() => nested.append([event(0)]), /already contains an integrity link/);
@@ -214,7 +214,7 @@ test("a failed transactional append leaves no chain state behind", async () => {
   const before = await inner.integrityHead!();
 
   // A duplicate run.created inside the batch aborts the whole transaction.
-  const created = (n: number): NewContinuumEvent => ({
+  const created = (n: number): NewAionEvent => ({
     runId: "run-dup",
     workflowName: "wf",
     type: "run.created",

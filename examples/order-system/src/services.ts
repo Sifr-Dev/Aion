@@ -1,4 +1,4 @@
-import type { ContinuumEvent } from "@continuum/core";
+import type { AionEvent } from "@aion/core";
 
 export type ChaosMode = "none" | "flaky-payment" | "payment-outage" | "inventory-outage" | "slow-payment";
 
@@ -157,7 +157,7 @@ export class DemoServices {
     if (existing) return existing;
     const shipment = {
       shipmentId: `shp_${stableId(key)}`,
-      carrier: "Continuum Express",
+      carrier: "Aion Express",
       trackingCode: `TRK-${stableId(key).slice(0, 8).toUpperCase()}`,
     };
     this.shipmentsByKey.set(key, shipment);
@@ -178,7 +178,7 @@ export class DemoServices {
     return { messageId };
   }
 
-  restoreFromEvents(events: readonly ContinuumEvent[]): void {
+  restoreFromEvents(events: readonly AionEvent[]): void {
     const keys = new Map<string, string>();
     const keyFor = (runId: string, step: string) => keys.get(`${runId}:${step}`) ?? `${runId}:${step}`;
 

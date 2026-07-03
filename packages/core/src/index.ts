@@ -1,5 +1,5 @@
 export { MemoryJournal } from "./memory-journal.js";
-export { ContinuumMetrics } from "./metrics.js";
+export { AionMetrics } from "./metrics.js";
 export { WorkflowRuntime } from "./runtime.js";
 export { parseCron, previousCronOccurrence, nextCronOccurrence, recentCronOccurrences, CronParseError, CRON_DAY_MS } from "./cron.js";
 export type { CronSpec } from "./cron.js";
@@ -11,7 +11,7 @@ export { retryDecision, retryDelayMs, resolveRetryPolicy } from "./backoff.js";
 export { topologicalOrder, validateWorkflow } from "./validation.js";
 export {
   CompensationError,
-  ContinuumError,
+  AionError,
   JournalUnavailableError,
   isJournalError,
   RunAlreadyExistsError,
@@ -30,11 +30,11 @@ export type {
   WorkflowQuery,
   AppendEventOptions,
   CompensationArgs,
-  ContinuumEvent,
-  ContinuumEventType,
+  AionEvent,
+  AionEventType,
   JsonObject,
   JsonValue,
-  NewContinuumEvent,
+  NewAionEvent,
   ResolvedRetryPolicy,
   RetryPolicy,
   RunLease,
