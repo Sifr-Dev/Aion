@@ -4,30 +4,30 @@ import { mkdir, readFile } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID, timingSafeEqual } from "node:crypto";
-import { WorkflowRuntime } from "@continuum/core";
-import { IntegrityJournal, stripIntegrity } from "@continuum/core";
-import { SqliteJournal } from "@continuum/sqlite";
+import { WorkflowRuntime } from "@aion/core";
+import { IntegrityJournal, stripIntegrity } from "@aion/core";
+import { SqliteJournal } from "@aion/sqlite";
 import { DemoServices, type OrderInput } from "./services.js";
 import { createCheckoutWorkflow } from "./workflows.js";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const publicDir = resolve(__dirname, "../public");
-const dataDir = resolve(process.env.CONTINUUM_DATA_DIR ?? join(process.cwd(), ".continuum"));
+const dataDir = resolve(process.env.AION_DATA_DIR ?? join(process.cwd(), ".aion"));
 const port = Number(process.env.PORT ?? 4173);
 const host = process.env.HOST ?? "127.0.0.1";
-const operatorToken = process.env.CONTINUUM_OPERATOR_TOKEN?.trim() || undefined;
-const tlsKeyPath = process.env.CONTINUUM_TLS_KEY_FILE;
-const tlsCertPath = process.env.CONTINUUM_TLS_CERT_FILE;
+const operatorToken = process.env.AION_OPERATOR_TOKEN?.trim() || undefined;
+const tlsKeyPath = process.env.AION_TLS_KEY_FILE;
+const tlsCertPath = process.env.AION_TLS_CERT_FILE;
 const loopbackHost = host === "127.0.0.1" || host === "localhost" || host === "::1";
 if ((tlsKeyPath && !tlsCertPath) || (!tlsKeyPath && tlsCertPath)) {
-  throw new Error("CONTINUUM_TLS_KEY_FILE and CONTINUUM_TLS_CERT_FILE must be configured together");
+  throw new Error("AION_TLS_KEY_FILE and AION_TLS_CERT_FILE must be configured together");
 }
 if (!loopbackHost && (!operatorToken || !tlsKeyPath || !tlsCertPath)) {
-  throw new Error("Refusing direct non-loopback exposure without CONTINUUM_OPERATOR_TOKEN and TLS key/certificate files");
+  throw new Error("Refusing direct non-loopback exposure without AION_OPERATOR_TOKEN and TLS key/certificate files");
 }
 
 await mkdir(dataDir, { recursive: true });
-const journal = new IntegrityJournal(new SqliteJournal(join(dataDir, "continuum.db")));
+const journal = new IntegrityJournal(new SqliteJournal(join(dataDir, "aion.db")));
 const services = new DemoServices();
 const checkoutWorkflow = createCheckoutWorkflow(services);
 const runtime = new WorkflowRuntime({ journal, context: services, concurrency: 4 });
@@ -54,7 +54,7 @@ const server = tlsKeyPath && tlsCertPath
 const protocol = tlsKeyPath ? "https" : "http";
 
 server.listen(port, host, () => {
-  console.log(`Continuum order-system demo listening on ${protocol}://${host}:${port}`);
+  console.log(`Aion order-system demo listening on ${protocol}://${host}:${port}`);
 });
 
 process.on("SIGINT", shutdown);
@@ -81,7 +81,7 @@ async function route(request: IncomingMessage, response: ServerResponse): Promis
   }
 
   if (method === "GET" && url.pathname === "/api/health") {
-    sendJson(response, 200, { ok: true, framework: "continuum", recoveredAtStartup: recovered });
+    sendJson(response, 200, { ok: true, framework: "aion", recoveredAtStartup: recovered });
     return;
   }
 
@@ -161,7 +161,7 @@ function authorizedOperator(request: IncomingMessage, expectedToken: string): bo
   const bearerToken = typeof authorization === "string" && authorization.startsWith("Bearer ")
     ? authorization.slice("Bearer ".length)
     : undefined;
-  const headerToken = request.headers["x-continuum-operator-token"];
+  const headerToken = request.headers["x-aion-operator-token"];
   const presented = bearerToken ?? (typeof headerToken === "string" ? headerToken : undefined);
   if (!presented) return false;
   const presentedBuffer = Buffer.from(presented);

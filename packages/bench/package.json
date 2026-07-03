@@ -1,5 +1,5 @@
 {
-  "name": "@continuum/bench",
+  "name": "@aion/bench",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@continuum/core": "0.1.0",
-    "@continuum/postgres": "0.1.0",
-    "@continuum/sqlite": "0.1.0"
+    "@aion/core": "0.1.0",
+    "@aion/postgres": "0.1.0",
+    "@aion/sqlite": "0.1.0"
   }
 }

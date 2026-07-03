@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import type {
   AppendEventOptions,
-  ContinuumEvent,
+  AionEvent,
   IntegrityChainHead,
   JournalTransaction,
-  NewContinuumEvent,
+  NewAionEvent,
   WorkflowJournal,
 } from "./types.js";
 
@@ -59,7 +59,7 @@ import type {
  * replacement for them.
  */
 
-const GENESIS = createHash("sha256").update("continuum:integrity:genesis:v1").digest("hex");
+const GENESIS = createHash("sha256").update("aion:integrity:genesis:v1").digest("hex");
 const INTEGRITY_KEY = "__integrity";
 
 /** Raised when the journal's durable chain state cannot be extended safely. */
@@ -123,7 +123,7 @@ export function stripIntegrity(data: Record<string, unknown>): Record<string, un
   return rest;
 }
 
-function readLink(event: ContinuumEvent): IntegrityLink | undefined {
+function readLink(event: AionEvent): IntegrityLink | undefined {
   const raw = (event.data as Record<string, unknown>)[INTEGRITY_KEY];
   if (raw === undefined) return undefined;
   const link = raw as Partial<IntegrityLink>;
@@ -134,7 +134,7 @@ function readLink(event: ContinuumEvent): IntegrityLink | undefined {
 }
 
 /** Content that a link commits to (everything except the link itself). */
-function linkPayload(event: ContinuumEvent, i: number, prev: string): unknown {
+function linkPayload(event: AionEvent, i: number, prev: string): unknown {
   return {
     i,
     prev,
@@ -146,7 +146,7 @@ function linkPayload(event: ContinuumEvent, i: number, prev: string): unknown {
   };
 }
 
-function assertUnstamped(event: NewContinuumEvent): void {
+function assertUnstamped(event: NewAionEvent): void {
   if (Object.prototype.hasOwnProperty.call(event.data ?? {}, INTEGRITY_KEY)) {
     throw new IntegrityChainError(
       "event data already contains an integrity link; do not nest IntegrityJournal decorators or append pre-stamped events",
@@ -179,7 +179,7 @@ export class IntegrityJournal implements WorkflowJournal {
     if (inner.close) this.close = inner.close.bind(inner);
   }
 
-  append(events: readonly NewContinuumEvent[], options?: AppendEventOptions): Promise<ContinuumEvent[]> {
+  append(events: readonly NewAionEvent[], options?: AppendEventOptions): Promise<AionEvent[]> {
     // Serialize appends within this decorator. Cross-process serialization is
     // the adapter transaction's job; this queue additionally keeps one
     // decorator's writes ordered and avoids piling concurrent writers onto the
@@ -197,9 +197,9 @@ export class IntegrityJournal implements WorkflowJournal {
   }
 
   private async appendOne(
-    events: readonly NewContinuumEvent[],
+    events: readonly NewAionEvent[],
     options?: AppendEventOptions,
-  ): Promise<ContinuumEvent[]> {
+  ): Promise<AionEvent[]> {
     if (events.length === 0) return this.inner.append(events, options);
     for (const event of events) assertUnstamped(event);
     if (this.inner.transaction) return this.appendTransactional(events, options);
@@ -213,9 +213,9 @@ export class IntegrityJournal implements WorkflowJournal {
    * observes the head this transaction committed, so exactly one chain exists.
    */
   private async appendTransactional(
-    events: readonly NewContinuumEvent[],
+    events: readonly NewAionEvent[],
     options?: AppendEventOptions,
-  ): Promise<ContinuumEvent[]> {
+  ): Promise<AionEvent[]> {
     const transaction = this.inner.transaction;
     if (!transaction) throw new IntegrityChainError("journal lost its transaction capability");
     // `transaction` is generic; bind it without losing inference.
@@ -228,7 +228,7 @@ export class IntegrityJournal implements WorkflowJournal {
       const tail = await this.readChainTail(tx);
       let prev = tail.lastHash;
       let i = tail.counter;
-      const stamped: NewContinuumEvent[] = [];
+      const stamped: NewAionEvent[] = [];
       for (const event of events) {
         const at = event.at ?? this.now();
         const data = (event.data ?? {}) as Record<string, unknown>;
@@ -301,13 +301,13 @@ export class IntegrityJournal implements WorkflowJournal {
    * are not protected here; {@link IntegrityJournal} documents that.
    */
   private async appendFallback(
-    events: readonly NewContinuumEvent[],
+    events: readonly NewAionEvent[],
     options?: AppendEventOptions,
-  ): Promise<ContinuumEvent[]> {
+  ): Promise<AionEvent[]> {
     await this.ensureInitialized();
     let prev = this.lastHash;
     let i = this.counter;
-    const stamped: NewContinuumEvent[] = [];
+    const stamped: NewAionEvent[] = [];
     for (const event of events) {
       const at = event.at ?? this.now();
       const data = (event.data ?? {}) as Record<string, unknown>;
@@ -350,13 +350,13 @@ export class IntegrityJournal implements WorkflowJournal {
     this.initialized = true;
   }
 
-  events(runId: string): Promise<ContinuumEvent[]> {
+  events(runId: string): Promise<AionEvent[]> {
     return this.inner.events(runId);
   }
 
   eventsAfter?: WorkflowJournal["eventsAfter"];
 
-  allEvents(): Promise<ContinuumEvent[]> {
+  allEvents(): Promise<AionEvent[]> {
     return this.inner.allEvents();
   }
 
@@ -388,7 +388,7 @@ export class IntegrityJournal implements WorkflowJournal {
    * state. A concurrent append between the two reads would otherwise look like
    * out-of-band tampering; bounded retries avoid that false alarm.
    */
-  private async readStableChainState(): Promise<{ head?: IntegrityChainHead; events: ContinuumEvent[] }> {
+  private async readStableChainState(): Promise<{ head?: IntegrityChainHead; events: AionEvent[] }> {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const before = await this.inner.integrityHead?.();
       const events = await this.inner.allEvents();
@@ -418,7 +418,7 @@ export interface VerifyEventChainOptions {
  * deletion of the newest events — detectable.
  */
 export function verifyEventChain(
-  events: readonly ContinuumEvent[],
+  events: readonly AionEvent[],
   options: VerifyEventChainOptions = {},
 ): IntegrityReport {
   const head = options.head;
@@ -451,7 +451,7 @@ export function verifyEventChain(
 
   const links = events
     .map((event, index) => ({ event, index, link: readLink(event) }))
-    .filter((entry): entry is { event: ContinuumEvent; index: number; link: IntegrityLink } => entry.link !== undefined);
+    .filter((entry): entry is { event: AionEvent; index: number; link: IntegrityLink } => entry.link !== undefined);
 
   if (links.length !== events.length) {
     const missingIndex = events.findIndex((event) => readLink(event) === undefined);
@@ -476,7 +476,7 @@ export function verifyEventChain(
   // the store is detected rather than silently tolerated by sorting.
   let prev = GENESIS;
   for (let position = 0; position < links.length; position += 1) {
-    const { event, link } = links[position] as { event: ContinuumEvent; link: IntegrityLink };
+    const { event, link } = links[position] as { event: AionEvent; link: IntegrityLink };
     if (link.i !== position) {
       return { ok: false, verified: position, brokenAt: position, reason: `expected chain index ${position} but found ${link.i}` };
     }

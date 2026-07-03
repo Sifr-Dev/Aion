@@ -207,7 +207,7 @@ export interface StepPlan {
   description?: string;
 }
 
-export type ContinuumEventType =
+export type AionEventType =
   | "run.created"
   | "run.started"
   | "run.cancel_requested"
@@ -233,17 +233,17 @@ export type ContinuumEventType =
   | "compensation.failed"
   | "custom";
 
-export interface ContinuumEvent<Data extends Record<string, unknown> = Record<string, unknown>> {
+export interface AionEvent<Data extends Record<string, unknown> = Record<string, unknown>> {
   seq: number;
   eventId: string;
   runId: string;
   workflowName: string;
-  type: ContinuumEventType;
+  type: AionEventType;
   at: number;
   data: Data;
 }
 
-export type NewContinuumEvent<Data extends Record<string, unknown> = Record<string, unknown>> = Omit<ContinuumEvent<Data>, "seq" | "eventId" | "at"> & {
+export type NewAionEvent<Data extends Record<string, unknown> = Record<string, unknown>> = Omit<AionEvent<Data>, "seq" | "eventId" | "at"> & {
   at?: number;
 };
 
@@ -358,23 +358,23 @@ export interface JournalTransaction {
    * seq assignment, `run.created` uniqueness, and lease fencing — inside this
    * transaction. `options` defaults to the options passed to `transaction`.
    */
-  appendEvents(events: readonly NewContinuumEvent[], options?: AppendEventOptions): Promise<ContinuumEvent[]>;
+  appendEvents(events: readonly NewAionEvent[], options?: AppendEventOptions): Promise<AionEvent[]>;
   /** Persisted chain head, or undefined when the store has never sealed one. */
   readIntegrityHead(): Promise<IntegrityChainHead | undefined>;
   /** Persist a chain head; must be atomic with the covered appends. */
   writeIntegrityHead(head: IntegrityChainHead): Promise<void>;
   /** Most recent event in seq order, or undefined for an empty store. */
-  lastEvent(): Promise<ContinuumEvent | undefined>;
+  lastEvent(): Promise<AionEvent | undefined>;
   /** All events in seq order, read inside the transaction. */
-  allEvents(): Promise<ContinuumEvent[]>;
+  allEvents(): Promise<AionEvent[]>;
 }
 
 export interface WorkflowJournal {
-  append(events: readonly NewContinuumEvent[], options?: AppendEventOptions): Promise<ContinuumEvent[]>;
-  events(runId: string): Promise<ContinuumEvent[]>;
+  append(events: readonly NewAionEvent[], options?: AppendEventOptions): Promise<AionEvent[]>;
+  events(runId: string): Promise<AionEvent[]>;
   /** Read only events with seq greater than `afterSeq` (snapshot tail reads). */
-  eventsAfter?(runId: string, afterSeq: number): Promise<ContinuumEvent[]>;
-  allEvents(): Promise<ContinuumEvent[]>;
+  eventsAfter?(runId: string, afterSeq: number): Promise<AionEvent[]>;
+  allEvents(): Promise<AionEvent[]>;
   runIds(): Promise<string[]>;
   /**
    * Run `work` inside one durable transaction that is serialized against every
@@ -406,7 +406,7 @@ export interface WorkflowJournal {
 }
 
 export interface RuntimeObserver {
-  onEvent?: (event: ContinuumEvent) => void | Promise<void>;
+  onEvent?: (event: AionEvent) => void | Promise<void>;
   onRunFinished?: (state: RunState) => void | Promise<void>;
 }
 

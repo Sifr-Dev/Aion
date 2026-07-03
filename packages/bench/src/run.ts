@@ -1,18 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
-import { MemoryJournal, WorkflowRuntime, defineStep, defineWorkflow, type WorkflowJournal } from "@continuum/core";
-import { PostgresJournal } from "@continuum/postgres";
-import { SqliteJournal } from "@continuum/sqlite";
+import { MemoryJournal, WorkflowRuntime, defineStep, defineWorkflow, type WorkflowJournal } from "@aion/core";
+import { PostgresJournal } from "@aion/postgres";
+import { SqliteJournal } from "@aion/sqlite";
 
-// Reproducible Continuum performance harness.
+// Reproducible Aion performance harness.
 //
-//   npm run bench --workspace @continuum/bench
+//   npm run bench --workspace @aion/bench
 //
 // Environment:
-//   CONTINUUM_BENCH_RUNS          runs per backend for the throughput benchmark (default 100)
-//   CONTINUUM_BENCH_ADOPT_RUNS    orphaned runs for the adoption benchmark (default 50)
-//   CONTINUUM_POSTGRES_TEST_URL   enables the PostgreSQL backend rows
-//   CONTINUUM_BENCH_OUTPUT        JSON output path (default bench-results.json in this package)
+//   AION_BENCH_RUNS          runs per backend for the throughput benchmark (default 100)
+//   AION_BENCH_ADOPT_RUNS    orphaned runs for the adoption benchmark (default 50)
+//   AION_POSTGRES_TEST_URL   enables the PostgreSQL backend rows
+//   AION_BENCH_OUTPUT        JSON output path (default bench-results.json in this package)
 
 interface BackendFactory {
   name: string;
@@ -172,9 +172,9 @@ async function appendBench(factory: BackendFactory, appendCount: number): Promis
 }
 
 async function main() {
-  const runCount = Number(process.env.CONTINUUM_BENCH_RUNS ?? 100);
-  const adoptCount = Number(process.env.CONTINUUM_BENCH_ADOPT_RUNS ?? 50);
-  const outputPath = process.env.CONTINUUM_BENCH_OUTPUT ?? new URL("../bench-results.json", import.meta.url).pathname;
+  const runCount = Number(process.env.AION_BENCH_RUNS ?? 100);
+  const adoptCount = Number(process.env.AION_BENCH_ADOPT_RUNS ?? 50);
+  const outputPath = process.env.AION_BENCH_OUTPUT ?? new URL("../bench-results.json", import.meta.url).pathname;
 
   const factories: BackendFactory[] = [
     {
@@ -188,16 +188,16 @@ async function main() {
     },
     {
       name: "sqlite",
-      create: () => new SqliteJournal(`/tmp/continuum-bench-${randomUUID()}.db`),
+      create: () => new SqliteJournal(`/tmp/aion-bench-${randomUUID()}.db`),
       createPair: () => {
-        const file = `/tmp/continuum-bench-${randomUUID()}.db`;
+        const file = `/tmp/aion-bench-${randomUUID()}.db`;
         return [new SqliteJournal(file), new SqliteJournal(file)];
       },
       dispose: async (journal) => { await journal.close?.(); },
     },
   ];
-  if (process.env.CONTINUUM_POSTGRES_TEST_URL) {
-    const url = process.env.CONTINUUM_POSTGRES_TEST_URL;
+  if (process.env.AION_POSTGRES_TEST_URL) {
+    const url = process.env.AION_POSTGRES_TEST_URL;
     factories.push({
       name: "postgres",
       create: () => new PostgresJournal(url),

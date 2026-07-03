@@ -3,20 +3,20 @@
 // processes extend one chain instead of forking it.
 //
 // Usage: tsx integrity-writer.ts <writer-id> <batches> [events-per-batch]
-// Requires CONTINUUM_POSTGRES_TEST_URL and, for isolation from other test
-// files, CONTINUUM_INTEGRITY_SCHEMA.
+// Requires AION_POSTGRES_TEST_URL and, for isolation from other test
+// files, AION_INTEGRITY_SCHEMA.
 
-import { IntegrityJournal } from "@continuum/core";
+import { IntegrityJournal } from "@aion/core";
 import { PostgresJournal } from "../src/index.js";
 
 const [writerId, batchesRaw, perBatchRaw] = process.argv.slice(2);
-const connectionString = process.env.CONTINUUM_POSTGRES_TEST_URL;
+const connectionString = process.env.AION_POSTGRES_TEST_URL;
 if (!connectionString || !writerId) {
-  console.error("CONTINUUM_POSTGRES_TEST_URL and a writer id are required");
+  console.error("AION_POSTGRES_TEST_URL and a writer id are required");
   process.exit(2);
 }
 
-const schema = process.env.CONTINUUM_INTEGRITY_SCHEMA;
+const schema = process.env.AION_INTEGRITY_SCHEMA;
 const batches = Number(batchesRaw ?? 5);
 const perBatch = Number(perBatchRaw ?? 4);
 

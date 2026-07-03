@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { unlink } from "node:fs/promises";
 import test from "node:test";
-import { WorkflowRuntime, projectRun, type NewContinuumEvent } from "@continuum/core";
+import { WorkflowRuntime, projectRun, type NewAionEvent } from "@aion/core";
 import { SqliteJournal } from "../src/index.js";
 
-function created(runId: string): NewContinuumEvent {
+function created(runId: string): NewAionEvent {
   return {
     runId,
     workflowName: "wf",
@@ -22,7 +22,7 @@ function created(runId: string): NewContinuumEvent {
 }
 
 test("SQLite snapshots persist across journal instances", async () => {
-  const filename = join(tmpdir(), `continuum-snapshot-${randomUUID()}.db`);
+  const filename = join(tmpdir(), `aion-snapshot-${randomUUID()}.db`);
   const runId = `snapshot-${randomUUID()}`;
   const first = new SqliteJournal(filename);
   try {

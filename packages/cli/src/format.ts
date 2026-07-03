@@ -1,4 +1,4 @@
-import type { RunState, RunSummary } from "@continuum/core";
+import type { RunState, RunSummary } from "@aion/core";
 
 export function parseWorkflowSelector(selector: string): { name: string; version?: number } {
   const [name, versionText] = selector.split("@");

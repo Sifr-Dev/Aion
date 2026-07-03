@@ -42,9 +42,9 @@ function runCli(args: readonly string[]): Promise<CliResult> {
 }
 
 async function withJournal(run: (dbPath: string) => Promise<void>): Promise<void> {
-  const dir = await mkdtemp(join(tmpdir(), "continuum-cli-"));
+  const dir = await mkdtemp(join(tmpdir(), "aion-cli-"));
   try {
-    await run(join(dir, "continuum.db"));
+    await run(join(dir, "aion.db"));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

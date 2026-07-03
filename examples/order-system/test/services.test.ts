@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { ContinuumEvent } from "@continuum/core";
+import type { AionEvent } from "@aion/core";
 import { DemoServices, type OrderInput } from "../src/services.js";
 
 const order: OrderInput = {
@@ -56,7 +56,7 @@ test("event restore preserves uncompensated inventory reservations across restar
       at: 2,
       data: { step: "reserveInventory", attempt: 1, output: reservation },
     },
-  ] satisfies ContinuumEvent[];
+  ] satisfies AionEvent[];
 
   services.restoreFromEvents(events);
 

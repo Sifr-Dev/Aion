@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { MemoryJournal, WorkflowRuntime, defineStep, defineWorkflow } from "@continuum/core";
+import { MemoryJournal, WorkflowRuntime, defineStep, defineWorkflow } from "@aion/core";
 
 // The harness itself is benchmarked manually; this guards the workflow shape
 // the benchmark depends on so a broken DAG never silently skews results.
