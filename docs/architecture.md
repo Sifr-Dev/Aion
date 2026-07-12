@@ -1,6 +1,6 @@
-# Continuum architecture
+# Aion architecture
 
-Continuum is built around one principle: **the execution journal is the source of truth, and workers are replaceable projection consumers**. A worker can die at any point. Another worker can rebuild the same state from the journal and continue without application-specific recovery glue.
+Aion is built around one principle: **the execution journal is the source of truth, and workers are replaceable projection consumers**. A worker can die at any point. Another worker can rebuild the same state from the journal and continue without application-specific recovery glue.
 
 ## Core concepts
 
@@ -30,7 +30,7 @@ Every execution attempt is explicit. The journal records `step.started` before i
 
 ### Compensation
 
-When forward execution cannot continue, Continuum stops scheduling new work, waits for or aborts in-flight work, skips pending steps, and invokes compensation for completed compensable steps in reverse topological order. Compensation receives the original input/output, stable idempotency key, service context, and abort signal, and retries independently.
+When forward execution cannot continue, Aion stops scheduling new work, waits for or aborts in-flight work, skips pending steps, and invokes compensation for completed compensable steps in reverse topological order. Compensation receives the original input/output, stable idempotency key, service context, and abort signal, and retries independently.
 
 ## Event journal
 
@@ -141,7 +141,7 @@ Workflows may declare named `queries`: pure functions of projected run state (`i
 const state = await runtime.queryWorkflow(runId, "orderStatus");
 ```
 
-Because eligibility and outputs are journal projections rather than in-memory worker state, query results are consistent for any observer that can read the journal; no connection to the owning worker is required. The CLI exposes them as `continuum query <run-id> <name> --workflows module.js`.
+Because eligibility and outputs are journal projections rather than in-memory worker state, query results are consistent for any observer that can read the journal; no connection to the owning worker is required. The CLI exposes them as `aion query <run-id> <name> --workflows module.js`.
 
 ### Child workflows
 
@@ -159,7 +159,7 @@ For interval schedules the window start is the interval boundary; for cron sched
 
 ## Distributed worker ownership
 
-Continuum uses lease ownership plus fencing tokens.
+Aion uses lease ownership plus fencing tokens.
 
 ### Lease acquisition
 
@@ -225,9 +225,9 @@ The storage contract is deliberately small:
 
 ```ts
 interface WorkflowJournal {
-  append(events: NewContinuumEvent[], options?: { lease?: RunLease }): Promise<ContinuumEvent[]>;
-  events(runId: string): Promise<ContinuumEvent[]>;
-  allEvents(): Promise<ContinuumEvent[]>;
+  append(events: NewAionEvent[], options?: { lease?: RunLease }): Promise<AionEvent[]>;
+  events(runId: string): Promise<AionEvent[]>;
+  allEvents(): Promise<AionEvent[]>;
   runIds(): Promise<string[]>;
   acquireRunLease?(runId: string, workerId: string, ttlMs: number): Promise<RunLease | undefined>;
   renewRunLease?(lease: RunLease, ttlMs: number): Promise<boolean>;
@@ -241,9 +241,9 @@ interface WorkflowJournal {
 
 `PostgresJournal` uses:
 
-- `continuum_events` (`BIGSERIAL` ordering, JSONB payload, run/type indexes),
-- `continuum_runs` for transactional run-ID uniqueness,
-- `continuum_leases` for atomic ownership and fencing,
+- `aion_events` (`BIGSERIAL` ordering, JSONB payload, run/type indexes),
+- `aion_runs` for transactional run-ID uniqueness,
+- `aion_leases` for atomic ownership and fencing,
 - an advisory lock during idempotent migrations.
 
 This is the horizontally scalable deployment backend.

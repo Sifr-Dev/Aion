@@ -1,17 +1,17 @@
-# @continuum/cli
+# @aion/cli
 
-Operations CLI for Continuum workflows.
+Operations CLI for Aion workflows.
 
 ```bash
-continuum list --db ./continuum.db
-continuum inspect <run-id> --db ./continuum.db --events
-continuum start checkout@1 --workflows ./dist/workflows.js --input '{"orderId":"ord_1"}' --wait
-continuum signal <run-id> order.review --payload '{"approved":true}'
-continuum cancel <run-id> --workflows ./dist/workflows.js
-continuum recover --workflows ./dist/workflows.js
-continuum worker --workflows ./dist/workflows.js
-continuum leases --db ./continuum.db
-continuum export --db ./continuum.db --out events.json
+aion list --db ./aion.db
+aion inspect <run-id> --db ./aion.db --events
+aion start checkout@1 --workflows ./dist/workflows.js --input '{"orderId":"ord_1"}' --wait
+aion signal <run-id> order.review --payload '{"approved":true}'
+aion cancel <run-id> --workflows ./dist/workflows.js
+aion recover --workflows ./dist/workflows.js
+aion worker --workflows ./dist/workflows.js
+aion leases --db ./aion.db
+aion export --db ./aion.db --out events.json
 ```
 
 `list` and `inspect` add an operator **phase** on top of the stored status
@@ -27,7 +27,7 @@ input, then exits `0` for healthy parking and `1` for `failed`,
 Use PostgreSQL for distributed workers:
 
 ```bash
-continuum worker \
+aion worker \
   --workflows ./dist/workflows.js \
   --postgres "$DATABASE_URL" \
   --lease-ttl 10000 \

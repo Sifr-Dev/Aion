@@ -1,6 +1,6 @@
 # Benchmarks
 
-Continuum ships a reproducible benchmark harness in `packages/bench`. The numbers below are orchestration cost — journal writes, lease coordination, scheduling, and projection — measured with near-instant steps so application work does not hide framework overhead.
+Aion ships a reproducible benchmark harness in `packages/bench`. The numbers below are orchestration cost — journal writes, lease coordination, scheduling, and projection — measured with near-instant steps so application work does not hide framework overhead.
 
 ## Reproduce
 
@@ -13,23 +13,23 @@ npm run bench
 PostgreSQL rows require a database:
 
 ```bash
-docker run -d -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=continuum -p 5432:5432 postgres:16-alpine
-CONTINUUM_POSTGRES_TEST_URL=postgres://postgres:postgres@localhost:5432/continuum npm run bench
+docker run -d -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=aion -p 5432:5432 postgres:16-alpine
+AION_POSTGRES_TEST_URL=postgres://postgres:postgres@localhost:5432/aion npm run bench
 ```
 
-Scale with `CONTINUUM_BENCH_RUNS` and `CONTINUUM_BENCH_ADOPT_RUNS`. Raw JSON lands in `packages/bench/bench-results.json`.
+Scale with `AION_BENCH_RUNS` and `AION_BENCH_ADOPT_RUNS`. Raw JSON lands in `packages/bench/bench-results.json`.
 
 ## Reference numbers
 
-Measured on a single Linux x86-64 host, Node 22, 100 concurrent runs per backend (50 for adoption), 6-step DAG with parallel branches, PostgreSQL 16 in a local container. Treat them as a reproducible baseline for regression comparison, not as a universal ceiling — absolute numbers move with hardware and database distance.
+Measured on a single Linux x86-64 host (Ryzen 7 7435HS, 16 threads, 15 GiB RAM), Node 26.13.1, 100 concurrent runs per backend (50 for adoption), 6-step DAG with parallel branches, PostgreSQL 18.7 on the same host. Treat them as a reproducible baseline for regression comparison, not as a universal ceiling — absolute numbers move with hardware and database distance.
 
 ### Throughput (6-step DAG, parallel branches)
 
 | backend | runs/sec | steps/sec | run latency p50 | run latency p95 |
 | --- | --- | --- | --- | --- |
-| memory | 904 | 5,424 | 106ms | 109ms |
-| sqlite | 414 | 2,483 | 234ms | 238ms |
-| postgres | 73 | 440 | 1,339ms | 1,358ms |
+| memory | 592.5 | 3,554.8 | 112.44ms | 114.82ms |
+| sqlite | 229.8 | 1,378.9 | 401.61ms | 404.41ms |
+| postgres | 142.3 | 853.7 | 657.56ms | 676.29ms |
 
 ### Orphaned-run adoption
 
@@ -37,17 +37,17 @@ A fresh worker draining orphaned runs — the operative failure-recovery cost wh
 
 | backend | runs | wall time | runs/sec |
 | --- | --- | --- | --- |
-| memory | 50 | 55ms | 904 |
-| sqlite | 50 | 122ms | 408 |
-| postgres | 50 | 620ms | 81 |
+| memory | 50 | 61.9ms | 807.3 |
+| sqlite | 50 | 182.4ms | 274.1 |
+| postgres | 50 | 290.3ms | 172.2 |
 
 ### Journal append latency
 
 | backend | p50 | p95 | p99 |
 | --- | --- | --- | --- |
 | memory | 0ms | 0.01ms | 0.02ms |
-| sqlite | 0.05ms | 0.07ms | 0.18ms |
-| postgres | 0.48ms | 0.61ms | 0.98ms |
+| sqlite | 0.08ms | 0.11ms | 0.13ms |
+| postgres | 0.92ms | 1.07ms | 1.25ms |
 
 ## Reading the numbers
 
