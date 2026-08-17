@@ -1,3 +1,5 @@
+**English** | [العربية](README.ar.md)
+
 # Aion order-system demo
 
 A realistic checkout workflow with an operations console. It demonstrates:

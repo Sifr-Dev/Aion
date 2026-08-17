@@ -1,3 +1,5 @@
+**English** | [العربية](README.ar.md)
+
 # @aion/cli
 
 Operations CLI for Aion workflows.
