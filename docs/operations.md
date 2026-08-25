@@ -1,3 +1,5 @@
+**English** | [العربية](ar/operations.md)
+
 # Operating Aion workflows
 
 This document explains how to run, inspect, recover, and reason about production workflow executions.
