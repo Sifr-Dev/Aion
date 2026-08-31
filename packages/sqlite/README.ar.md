@@ -23,11 +23,11 @@ const runtime = new WorkflowRuntime({ journal, context: services });
 ```ts
 const journal = new SqliteJournal({
   filename: "./aion.db",
-  // مللي ثانية لانتظار قفل الكتابة قبل الفشل بـ SQLITE_BUSY.
-  // الافتراضي في better-sqlite3 هو 5000ms؛ استخدم 0 للفشل السريع.
+  // Milliseconds to wait for the write lock before failing with SQLITE_BUSY.
+  // Defaults to better-sqlite3's 5000ms; use 0 to fail fast.
   busyTimeoutMs: 5000,
-  // إعادة استخدام اتصال قائم. الاتصال الممرر لا يُغلق بـ journal.close()،
-  // على غرار خيار `pool` في PostgresJournal.
+  // Reuse an existing connection. A supplied connection is not closed by
+  // journal.close(), mirroring PostgresJournal's `pool` option.
   database: existingDatabase,
 });
 ```
