@@ -1,3 +1,5 @@
+<div dir="rtl" align="right">
+
 [English](README.md) | **العربية**
 
 # @aion/postgres
@@ -52,3 +54,5 @@ AION_POSTGRES_TEST_URL=postgres://postgres:aion@localhost:5432/aion \
 aion worker --workflows ./dist/workflows.js --postgres "$DATABASE_URL" --metrics-port 9090
 aion leases --postgres "$DATABASE_URL"
 ```
+
+</div>

@@ -1,3 +1,5 @@
+<div dir="rtl" align="right">
+
 [English](README.md) | **العربية**
 
 # @aion/cli
@@ -38,3 +40,5 @@ aion worker \
 يعرض العامل `/health` و`/metrics` (صيغة Prometheus النصية) و`/runs` على localhost عند ضبط `--metrics-port`.
 
 يجب أن تصدّر وحدات سير العمل `workflows` أو مصفوفة سير عمل أو تعريف سير عمل افتراضيًا.
+
+</div>
