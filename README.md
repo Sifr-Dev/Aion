@@ -119,6 +119,13 @@ Observed: `npm run typecheck` exits 0; `npm test` runs **179 tests, 179 pass,
 PostgreSQL 18, SQLite 25, order-system demo 3); `npm run build` exits 0.
 The PostgreSQL suites that skip without a database all ran here.
 
+**How tests are counted.** These are Node test-runner cases: one per `test()`
+call, with no parameterized cases or per-case subtests. The PostgreSQL suites
+register through `postgresTest`/`pgTest` aliases, so a plain grep for `test(`
+finds 161 of the 179. Without `AION_POSTGRES_TEST_URL` the same 179 tests are
+registered and the 18 PostgreSQL ones report as skipped, which is why a
+database-less run shows 161 pass and 18 skipped rather than a smaller total.
+
 ## Architecture
 
 ```text
