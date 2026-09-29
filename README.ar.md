@@ -1,7 +1,5 @@
 <div dir="rtl" align="right">
 
-[English](README.md) | **العربية**
-
 # Aion
 
 [English](README.md) | **العربية**
