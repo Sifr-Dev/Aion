@@ -269,5 +269,6 @@ test("memory journal isolates stored events from later input mutation", async ()
   input.value = 99;
   const created = (await journal.events(runId)).find((event) => event.type === "run.created");
 
-  assert.equal((created?.data.input as { value: number }).value, 1);
+  assert.ok(created, "run.created must exist");
+  assert.equal((created.data.input as { value: number }).value, 1);
 });

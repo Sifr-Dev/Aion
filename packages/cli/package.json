@@ -1,6 +1,7 @@
 {
   "name": "@aion/cli",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Operations CLI for Aion durable workflows",
   "type": "module",
   "bin": {
@@ -29,8 +30,8 @@
     "@aion/sqlite": "0.1.0"
   },
   "devDependencies": {
-    "@types/node": "^26.1.0",
-    "tsx": "^4.22.5",
-    "typescript": "^7.0.1-rc"
+    "@types/node": "^26.6.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   }
 }

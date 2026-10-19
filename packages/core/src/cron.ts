@@ -4,7 +4,7 @@
  * Standard Vixie-cron semantics for the minute, hour, day-of-month, month,
  * and day-of-week fields, with `*`, lists, ranges, and step values. All
  * computation is done in UTC so every worker in a distributed deployment
- * derives identical window boundaries regardless of host timezone — a hard
+ * derives identical window boundaries regardless of host timezone, a hard
  * requirement for the deterministic, duplicate-safe schedule window IDs the
  * runtime relies on.
  */

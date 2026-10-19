@@ -1,6 +1,7 @@
 {
   "name": "@aion/sqlite",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "SQLite journal adapter for Aion durable workflows",
   "type": "module",
   "main": "./dist/index.js",
@@ -22,12 +23,12 @@
   },
   "dependencies": {
     "@aion/core": "0.1.0",
-    "better-sqlite3": "^12.11.1"
+    "better-sqlite3": "^13.0.3"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.13",
-    "@types/node": "^26.1.0",
-    "tsx": "^4.22.5",
-    "typescript": "^7.0.1-rc"
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   }
 }

@@ -133,17 +133,6 @@ test("recovers an interrupted run from a reopened SQLite journal", async () => {
   try {
     const setupJournal = new SqliteJournal(filename);
     const completed = defineStep<{ value: number }, string>({ name: "completed", execute: () => "done" });
-    const interrupted = defineStep<{ value: number }, string>({
-      name: "interrupted",
-      needs: ["completed"],
-      retry: { attempts: 2, delayMs: 1, jitter: false },
-      execute: () => "recovered",
-    });
-    const workflow = defineWorkflow<{ value: number }, [typeof completed, typeof interrupted]>({
-      name: "sqlite-recovery",
-      version: 1,
-      steps: [completed, interrupted],
-    });
 
     const runId = "sqlite-recovery-run";
     await setupJournal.append([

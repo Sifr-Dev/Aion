@@ -24,7 +24,7 @@ interface DurationSeries {
  * histograms per workflow/step/outcome, plus terminal run counts per status.
  *
  * Attach it as an observer and serve `textFormat()` from a metrics endpoint.
- * It sees events written by the runtime it is attached to — for distributed
+ * It sees events written by the runtime it is attached to, for distributed
  * deployments that is exactly the owning worker's execution activity, which is
  * what operator alerting wants.
  */

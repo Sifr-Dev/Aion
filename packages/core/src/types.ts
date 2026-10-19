@@ -127,7 +127,7 @@ export interface WorkflowSchedule<Input = unknown> {
 /**
  * A pure, synchronous read of projected run state, evaluated on demand against
  * the journal. Queries never mutate anything and never replay user code, so
- * they are safe to call at any time — including while the run is live on a
+ * they are safe to call at any time, including while the run is live on a
  * different worker.
  */
 export type WorkflowQuery<Input = unknown, Outputs = Record<string, unknown>> = (args: {
@@ -142,7 +142,7 @@ export type WorkflowQuery<Input = unknown, Outputs = Record<string, unknown>> = 
 export interface WorkflowDefinition<
   Input = unknown,
   Outputs = Record<string, unknown>,
-  Context = unknown,
+  _Context = unknown,
 > {
   name: string;
   version: number;
@@ -157,7 +157,7 @@ export interface WorkflowDefinition<
    * Earlier versions of this workflow whose in-flight runs this definition may
    * adopt. Migration is explicit and conservative: a run is only migrated when
    * every step that may still execute or compensate exists under the same name
-   * in this definition. The journaled step plan is never retrofitted — migrated
+   * in this definition. The journaled step plan is never retrofitted, migrated
    * runs finish their original graph with the new code, and the migration is
    * recorded in the journal as `run.migrated`.
    */
@@ -313,7 +313,7 @@ export interface RunLease {
 /**
  * A materialized projection of a run at a specific journal position. Storing
  * a snapshot lets readers resume from `lastSeq` and fold only the newer tail
- * of events instead of replaying the full history — the key optimization for
+ * of events instead of replaying the full history, the key optimization for
  * long-lived workflows with thousands of events.
  */
 export interface RunSnapshot {
@@ -334,8 +334,8 @@ export interface AppendEventOptions {
  * transaction as the events it covers. `counter` is the number of committed
  * chain links and `lastHash` is the hash of the most recent link.
  *
- * A persisted head is what makes truncation — especially deletion of the tail
- * of the history — detectable: without it, any prefix of a valid chain is
+ * A persisted head is what makes truncation, especially deletion of the tail
+ * of the history, detectable: without it, any prefix of a valid chain is
  * itself a valid chain.
  */
 export interface IntegrityChainHead {
@@ -350,12 +350,12 @@ export interface IntegrityChainHead {
  * writes observe a single consistent state and commit or roll back together.
  * This is the boundary a hash chain needs: read the chain head, append the
  * stamped events, and advance the head in one atomic unit, serialized against
- * every other writer of the store — including writers in other processes.
+ * every other writer of the store, including writers in other processes.
  */
 export interface JournalTransaction {
   /**
-   * Append events with the journal's normal semantics — generated event ids,
-   * seq assignment, `run.created` uniqueness, and lease fencing — inside this
+   * Append events with the journal's normal semantics, generated event ids,
+   * seq assignment, `run.created` uniqueness, and lease fencing, inside this
    * transaction. `options` defaults to the options passed to `transaction`.
    */
   appendEvents(events: readonly NewAionEvent[], options?: AppendEventOptions): Promise<AionEvent[]>;

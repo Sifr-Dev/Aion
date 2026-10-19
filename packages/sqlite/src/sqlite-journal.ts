@@ -106,7 +106,7 @@ export class SqliteJournal implements WorkflowJournal {
    *
    * `BEGIN IMMEDIATE` takes the database write lock up front, so the chain head
    * read inside `work` and every write it makes are serialized against all
-   * other writers of this database file — in this process and in any other
+   * other writers of this database file, in this process and in any other
    * process using SQLite. A deferred transaction would read a stale snapshot
    * and fail with SQLITE_BUSY_SNAPSHOT instead of serializing.
    *

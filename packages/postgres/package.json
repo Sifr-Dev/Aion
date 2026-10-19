@@ -1,6 +1,7 @@
 {
   "name": "@aion/postgres",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "PostgreSQL journal adapter for distributed Aion workers",
   "type": "module",
   "main": "./dist/index.js",
@@ -22,12 +23,12 @@
   },
   "dependencies": {
     "@aion/core": "0.1.0",
-    "pg": "^8.22.0"
+    "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@types/node": "^26.1.0",
-    "@types/pg": "^8.20.0",
-    "tsx": "^4.22.5",
-    "typescript": "^7.0.1-rc"
+    "@types/node": "^26.6.5",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   }
 }

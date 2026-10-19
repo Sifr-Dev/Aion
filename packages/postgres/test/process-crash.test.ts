@@ -12,7 +12,7 @@ const packageDir = path.dirname(fileURLToPath(new URL("../package.json", import.
 
 function killProcessTree(child: ReturnType<typeof spawn>) {
   // The worker runs as a grandchild of the npx wrapper; kill the whole
-  // process group so nothing keeps renewing the lease — like a real crash.
+  // process group so nothing keeps renewing the lease, like a real crash.
   try {
     if (child.pid) process.kill(-child.pid, "SIGKILL");
   } catch {
