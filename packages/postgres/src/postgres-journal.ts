@@ -81,7 +81,7 @@ export class PostgresJournal implements WorkflowJournal {
    *
    * The chain head row is locked (`SELECT ... FOR UPDATE`) by the first
    * `readIntegrityHead` call, so every writer that needs the head serializes on
-   * that row — across processes and across hosts, not just inside this process.
+   * that row, across processes and across hosts, not just inside this process.
    * A second writer blocks until the first commits and then reads the advanced
    * head, so exactly one chain exists.
    */

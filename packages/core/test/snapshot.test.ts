@@ -8,7 +8,6 @@ import {
   defineWorkflow,
   projectRun,
   type AionEvent,
-  type AionEventType,
   type NewAionEvent,
   type RunSnapshot,
   type WorkflowJournal,
