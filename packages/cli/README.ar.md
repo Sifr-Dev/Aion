@@ -41,4 +41,8 @@ aion worker \
 
 يجب أن تصدّر وحدات سير العمل `workflows` أو مصفوفة سير عمل أو تعريف سير عمل افتراضيًا.
 
+## الترخيص
+
+MIT. حقوق النشر (c) 2026 Mohamed Salahy. راجع [LICENSE](LICENSE).
+
 </div>

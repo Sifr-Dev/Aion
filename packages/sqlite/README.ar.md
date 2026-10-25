@@ -42,4 +42,8 @@ const journal = new SqliteJournal({
 
 يستخدم المحول `better-sqlite3`، وهو عميل SQLite مدمج ناضج. يناسب النشر المدمج والعروض وعقد الحوسبة الطرفية والاختبارات والخدمات وحيدة العقدة. أما نشر عدة عمال بتوسع أفقي فينبغي أن يستخدم `@aion/postgres`.
 
+## الترخيص
+
+MIT. حقوق النشر (c) 2026 Mohamed Salahy. راجع [LICENSE](LICENSE).
+
 </div>
