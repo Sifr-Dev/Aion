@@ -39,3 +39,7 @@ Write failures roll back only when a transaction is still open, so the original 
 `npm test` runs entirely against in-process SQLite databases and needs no external services. Some contention tests spawn a short-lived child process to hold the write lock (`test/lock-holder.cjs`).
 
 The adapter uses `better-sqlite3`, a mature embedded SQLite client. It is best suited to embedded deployments, demos, edge nodes, tests, and single-node services. Horizontally scaled multi-worker deployments should use `@aion/postgres`.
+
+## License
+
+MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
