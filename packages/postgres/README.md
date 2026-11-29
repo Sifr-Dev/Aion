@@ -1,10 +1,10 @@
-# @continuum/postgres
+# @aion/postgres
 
-PostgreSQL journal adapter for distributed Continuum workers.
+PostgreSQL journal adapter for distributed Aion workers.
 
 ```ts
-import { PostgresJournal } from "@continuum/postgres";
-import { WorkflowRuntime } from "@continuum/core";
+import { PostgresJournal } from "@aion/postgres";
+import { WorkflowRuntime } from "@aion/core";
 
 const journal = new PostgresJournal(process.env.DATABASE_URL!);
 const runtime = new WorkflowRuntime({
@@ -21,9 +21,9 @@ await runtime.recover();
 
 The adapter manages three tables:
 
-- `continuum_events` — immutable JSONB event journal
-- `continuum_runs` — transactional run-ID uniqueness
-- `continuum_leases` — worker ownership and fencing tokens
+- `aion_events` — immutable JSONB event journal
+- `aion_runs` — transactional run-ID uniqueness
+- `aion_leases` — worker ownership and fencing tokens
 
 Migrations are idempotent and protected by a PostgreSQL advisory lock.
 
@@ -37,11 +37,11 @@ Leases reduce duplicate execution and protect journal ownership, but external si
 
 ## Tests
 
-The test suite requires a PostgreSQL server and is skipped when `CONTINUUM_POSTGRES_TEST_URL` is unset:
+The test suite requires a PostgreSQL server and is skipped when `AION_POSTGRES_TEST_URL` is unset:
 
 ```bash
-CONTINUUM_POSTGRES_TEST_URL=postgres://postgres:continuum@localhost:5432/continuum \
-  npm test --workspace @continuum/postgres
+AION_POSTGRES_TEST_URL=postgres://postgres:aion@localhost:5432/aion \
+  npm test --workspace @aion/postgres
 ```
 
 Run it against a database dedicated to the suite. Tests share one schema and assume it holds only their own runs. `test/process-crash.test.ts` additionally spawns and `SIGKILL`s a real worker process, so it needs permission to fork child processes.
@@ -49,6 +49,6 @@ Run it against a database dedicated to the suite. Tests share one schema and ass
 ## CLI
 
 ```bash
-continuum worker --workflows ./dist/workflows.js --postgres "$DATABASE_URL" --metrics-port 9090
-continuum leases --postgres "$DATABASE_URL"
+aion worker --workflows ./dist/workflows.js --postgres "$DATABASE_URL" --metrics-port 9090
+aion leases --postgres "$DATABASE_URL"
 ```

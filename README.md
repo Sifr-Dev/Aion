@@ -6,11 +6,6 @@
 [![Node](https://img.shields.io/badge/NODE-22%20%7C%2026-5fa04e?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=1b1f27)](https://nodejs.org/)
 [![CI](https://github.com/Sifr-Dev/Aion/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Aion/actions/workflows/ci.yml)
 
-> The repository is `Sifr-Dev/Aion`. The workspace packages keep the
-> `@continuum/*` names and the CLI command is still `continuum`, because those
-> are package and script identifiers that did not change with the repository
-> rename.
-
 ## What it is
 
 Aion is a TypeScript runtime for workflows that perform several external
@@ -94,7 +89,7 @@ npm run demo        # http://localhost:4173
 PostgreSQL-backed tests are enabled by pointing the suite at a database:
 
 ```sh
-CONTINUUM_POSTGRES_TEST_URL=postgres://user@127.0.0.1:5432/continuum npm test
+AION_POSTGRES_TEST_URL=postgres://user@127.0.0.1:5432/aion npm test
 ```
 
 Without that variable, the PostgreSQL suites report as skipped rather than
@@ -102,15 +97,15 @@ silently passing.
 
 ## Verification
 
-Executed on 2026-11-28 on Linux x86-64 (Ryzen 7 7435HS, 16 threads, 15 GiB RAM),
-Node 26.13.1, npm 12.2.2, PostgreSQL 18.7:
+Executed on 2026-11-29 on Linux x86-64 (Ryzen 7 7435HS, 16 threads, 15 GiB RAM),
+Node 26.13.1, npm 12.2.3, PostgreSQL 18.7:
 
 ```sh
 npm ci
 npm run typecheck
-CONTINUUM_POSTGRES_TEST_URL=postgres://sifr@127.0.0.1:55432/continuum npm test
+AION_POSTGRES_TEST_URL=postgres://sifr@127.0.0.1:55432/aion npm test
 npm run build
-CONTINUUM_POSTGRES_TEST_URL=postgres://sifr@127.0.0.1:55432/continuum npm run bench
+AION_POSTGRES_TEST_URL=postgres://sifr@127.0.0.1:55432/aion npm run bench
 ```
 
 Observed: `npm run typecheck` exits 0; `npm test` runs **179 tests, 179 pass,
@@ -125,7 +120,7 @@ packages/core       workflow model, scheduler, replay projection, retries,
                     coordination, snapshots, integrity chain, memory journal
 packages/sqlite     embedded SQLite journal adapter
 packages/postgres   PostgreSQL journal with leases, fencing and migrations
-packages/cli        operator CLI (`continuum`) and rendering helpers
+packages/cli        operator CLI (`aion`) and rendering helpers
 packages/bench      reproducible throughput, adoption and append benchmarks
 examples/order-system  checkout demo, operations console, external-effect log
 docs/               architecture, operations and benchmark methodology
@@ -149,25 +144,25 @@ Environment: AMD Ryzen 7 7435HS (16 threads), 15 GiB RAM, Linux 7.3.4, Node
 
 | backend | runs/sec | steps/sec | run latency p50 | p95 |
 | --- | --- | --- | --- | --- |
-| memory | 590.8 | 3,544.7 | 113.97 ms | 116.33 ms |
-| sqlite | 230.5 | 1,383.1 | 400.10 ms | 402.91 ms |
-| postgres | 143.7 | 862.4 | 651.95 ms | 668.39 ms |
+| memory | 592.5 | 3,554.8 | 112.44 ms | 114.82 ms |
+| sqlite | 229.8 | 1,378.9 | 401.61 ms | 404.41 ms |
+| postgres | 142.3 | 853.7 | 657.56 ms | 676.29 ms |
 
 Orphaned-run adoption (50 runs):
 
 | backend | wall time | runs/sec |
 | --- | --- | --- |
-| memory | 62.8 ms | 795.7 |
-| sqlite | 184.1 ms | 271.6 |
-| postgres | 292.4 ms | 171.0 |
+| memory | 61.9 ms | 807.3 |
+| sqlite | 182.4 ms | 274.1 |
+| postgres | 290.3 ms | 172.2 |
 
 Journal append latency:
 
 | backend | p50 | p95 | p99 |
 | --- | --- | --- | --- |
 | memory | 0 ms | 0.01 ms | 0.02 ms |
-| sqlite | 0.08 ms | 0.10 ms | 0.11 ms |
-| postgres | 0.93 ms | 1.16 ms | 1.37 ms |
+| sqlite | 0.08 ms | 0.11 ms | 0.13 ms |
+| postgres | 0.92 ms | 1.07 ms | 1.25 ms |
 
 Limitations: one host, one run per backend, local PostgreSQL over loopback, and
 a synthetic DAG. These are regression baselines, not universal ceilings.

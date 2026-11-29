@@ -1,6 +1,6 @@
-# @continuum/core
+# @aion/core
 
-Core durable execution primitives for Continuum.
+Core durable execution primitives for Aion.
 
 ## Exports
 
@@ -15,7 +15,7 @@ Core durable execution primitives for Continuum.
 ## Minimal example
 
 ```ts
-import { defineStep, defineWorkflow, MemoryJournal, WorkflowRuntime } from "@continuum/core";
+import { defineStep, defineWorkflow, MemoryJournal, WorkflowRuntime } from "@aion/core";
 
 const charge = defineStep<{ amount: number }, string>({
   name: "charge",
@@ -43,4 +43,4 @@ console.log(await handle.result);
 - `startChildWorkflow` starts or reattaches to deterministic child runs
 - `schedule` creates duplicate-safe fixed-interval runs across distributed workers
 
-Use `@continuum/sqlite` for embedded durable storage or `@continuum/postgres` for distributed workers.
+Use `@aion/sqlite` for embedded durable storage or `@aion/postgres` for distributed workers.

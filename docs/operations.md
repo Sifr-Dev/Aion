@@ -1,4 +1,4 @@
-# Operating Continuum workflows
+# Operating Aion workflows
 
 This document explains how to run, inspect, recover, and reason about production workflow executions.
 
@@ -10,7 +10,7 @@ Use `SqliteJournal` and construct `WorkflowRuntime` inside the service that owns
 
 ```ts
 const runtime = new WorkflowRuntime({
-  journal: new SqliteJournal("./data/continuum.db"),
+  journal: new SqliteJournal("./data/aion.db"),
   context: services,
   concurrency: 8,
 });
@@ -34,17 +34,17 @@ await runtime.startWorkflow(checkoutWorkflow, input, {
 Worker processes adopt deferred, scheduled, or interrupted runs:
 
 ```bash
-continuum worker \
+aion worker \
   --workflows ./dist/workflows.js \
-  --db ./data/continuum.db
+  --db ./data/aion.db
 ```
 
 For horizontally scaled workers, use PostgreSQL:
 
 ```bash
-continuum worker \
+aion worker \
   --workflows ./dist/workflows.js \
-  --postgres postgres://postgres:continuum@localhost:5432/continuum \
+  --postgres postgres://postgres:aion@localhost:5432/aion \
   --lease-ttl 10000 \
   --metrics-port 9090
 ```
@@ -58,13 +58,13 @@ The worker currently polls recovery approximately once per second, so worst-case
 With `--metrics-port 9090`, the worker exposes localhost endpoints:
 
 - `GET /health` — worker identity and liveness
-- `GET /metrics` — Prometheus text metrics: run counts by status, active leases, worker identity, plus per-step execution counters (`continuum_step_executions_total` by workflow/step/outcome), step duration histograms (`continuum_step_duration_ms`), and terminal run counters (`continuum_runs_completed_total`) accumulated by the worker's built-in `ContinuumMetrics` observer. Alert on `outcome="failed"` rates, interrupted-step spikes (deploys or crashes), and p99 duration regressions per step.
+- `GET /metrics` — Prometheus text metrics: run counts by status, active leases, worker identity, plus per-step execution counters (`aion_step_executions_total` by workflow/step/outcome), step duration histograms (`aion_step_duration_ms`), and terminal run counters (`aion_runs_completed_total`) accumulated by the worker's built-in `AionMetrics` observer. Alert on `outcome="failed"` rates, interrupted-step spikes (deploys or crashes), and p99 duration regressions per step.
 - `GET /runs` — JSON run summaries
 
-Use `continuum leases` to inspect active ownership and fencing tokens:
+Use `aion leases` to inspect active ownership and fencing tokens:
 
 ```bash
-continuum leases --postgres "$DATABASE_URL"
+aion leases --postgres "$DATABASE_URL"
 ```
 
 ## Operator playbook
@@ -72,7 +72,7 @@ continuum leases --postgres "$DATABASE_URL"
 ### Inspect active and terminal runs
 
 ```bash
-continuum list --db ./data/continuum.db
+aion list --db ./data/aion.db
 ```
 
 Important statuses:
@@ -88,8 +88,8 @@ Important statuses:
 ### Inspect one run
 
 ```bash
-continuum inspect checkout:ord_123 --db ./data/continuum.db
-continuum inspect checkout:ord_123 --db ./data/continuum.db --events
+aion inspect checkout:ord_123 --db ./data/aion.db
+aion inspect checkout:ord_123 --db ./data/aion.db --events
 ```
 
 Look for:
@@ -102,9 +102,9 @@ Look for:
 ### Cancel a run
 
 ```bash
-continuum cancel checkout:ord_123 \
+aion cancel checkout:ord_123 \
   --workflows ./dist/workflows.js \
-  --db ./data/continuum.db \
+  --db ./data/aion.db \
   --reason "customer requested cancellation"
 ```
 
@@ -115,7 +115,7 @@ Cancellation is cooperative. Well-written steps should either finish quickly or 
 Human approvals and asynchronous callbacks use `run.signaled` events:
 
 ```bash
-continuum signal checkout:ord_123 order.review \
+aion signal checkout:ord_123 order.review \
   --postgres "$DATABASE_URL" \
   --payload '{"approved":true,"reviewer":"ops@example.com"}'
 ```
@@ -129,7 +129,7 @@ Workflows may declare fixed-interval (`intervalMs`) or cron (`cron`, standard 5-
 ### Export an audit trail
 
 ```bash
-continuum export --db ./data/continuum.db --out continuum-events.json
+aion export --db ./data/aion.db --out aion-events.json
 ```
 
 The export is suitable for incident analysis, compliance review, or replay tooling.
@@ -239,7 +239,7 @@ The global cap is the backpressure bound that matters operationally: when a node
 
 ## Production hardening checklist
 
-Before using Continuum for real customer-impacting workflows:
+Before using Aion for real customer-impacting workflows:
 
 - use idempotency keys in every external integration,
 - write compensations for reversible effects,

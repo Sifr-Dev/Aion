@@ -3,7 +3,7 @@
   "displayName": "Aion",
   "repo": "Aion",
   "description": "Durable execution framework for multi-step application workflows",
-  "summary": "TypeScript runtime with append-only journals, retries, sagas, signals, timers, schedules, child workflows, distributed leases and fenced writes over SQLite or PostgreSQL.",
+  "summary": "TypeScript runtime with append-only journals, retries, sagas, signals, timers, schedules, child workflows, distributed leases and fenced writes over SQLite or PostgreSQL, packaged as the @aion/* npm workspaces with an aion operations CLI.",
   "stack": [
     "npm"
   ],

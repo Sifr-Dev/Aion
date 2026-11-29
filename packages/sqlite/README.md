@@ -1,16 +1,16 @@
-# @continuum/sqlite
+# @aion/sqlite
 
-SQLite journal adapter for Continuum.
+SQLite journal adapter for Aion.
 
 ```ts
-import { SqliteJournal } from "@continuum/sqlite";
-import { WorkflowRuntime } from "@continuum/core";
+import { SqliteJournal } from "@aion/sqlite";
+import { WorkflowRuntime } from "@aion/core";
 
-const journal = new SqliteJournal("./continuum.db");
+const journal = new SqliteJournal("./aion.db");
 const runtime = new WorkflowRuntime({ journal, context: services });
 ```
 
-Events are stored in an append-only `continuum_events` table. Batched appends use immediate transactions and payloads are validated as JSON by SQLite. `continuum_runs` enforces unique run IDs and `continuum_leases` implements the same lease/fencing contract as the PostgreSQL adapter.
+Events are stored in an append-only `aion_events` table. Batched appends use immediate transactions and payloads are validated as JSON by SQLite. `aion_runs` enforces unique run IDs and `aion_leases` implements the same lease/fencing contract as the PostgreSQL adapter.
 
 ## Lease ownership and clock authority
 
@@ -20,7 +20,7 @@ Lease expiry is evaluated against SQLite's own clock (`unixepoch('subsec')`), ne
 
 ```ts
 const journal = new SqliteJournal({
-  filename: "./continuum.db",
+  filename: "./aion.db",
   // Milliseconds to wait for the write lock before failing with SQLITE_BUSY.
   // Defaults to better-sqlite3's 5000ms; use 0 to fail fast.
   busyTimeoutMs: 5000,
@@ -36,4 +36,4 @@ Write failures roll back only when a transaction is still open, so the original 
 
 `npm test` runs entirely against in-process SQLite databases and needs no external services. Some contention tests spawn a short-lived child process to hold the write lock (`test/lock-holder.cjs`).
 
-The adapter uses `better-sqlite3`, a mature embedded SQLite client. It is best suited to embedded deployments, demos, edge nodes, tests, and single-node services. Horizontally scaled multi-worker deployments should use `@continuum/postgres`.
+The adapter uses `better-sqlite3`, a mature embedded SQLite client. It is best suited to embedded deployments, demos, edge nodes, tests, and single-node services. Horizontally scaled multi-worker deployments should use `@aion/postgres`.
