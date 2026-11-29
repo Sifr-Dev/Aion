@@ -204,7 +204,8 @@ docs/               المعمارية والعمليات ومنهجية الق�
 | `waitForSignal` | اسم إشارة خارجية يجب وصولها قبل الأهلية |
 | `when` | بوابة شرطية نقية |
 | `sideEffect` | `false` للخطوات الحسابية/التحققية الصرفة |
-| `queries` | على مستوى سير العمل: قراءات نقية للحالة المُسقطة |
+
+وعلى مستوى `WorkflowDefinition`: `name` و`version` و`steps` و`validateInput` و`schedule` و`output` و`queries` و`migratesFrom`.
 
 ### `RetryPolicy`
 
@@ -285,6 +286,8 @@ docs/               المعمارية والعمليات ومنهجية الق�
 | `AION_POSTGRES_TEST_URL` | تفعيل مجموعات PostgreSQL في الاختبارات |
 | `AION_OPERATOR_TOKEN` | رمز حامل للوحة عرض نظام الطلبات |
 | `AION_TLS_KEY_FILE` / `AION_TLS_CERT_FILE` | تمكين TLS للعرض خارج loopback |
+| `AION_DATA_DIR` | مسار بيانات عرض نظام الطلبات (افتراضي `.aion/`) |
+| `PORT` / `HOST` | منفذ العرض ومضيفه (افتراضي `4173` و`127.0.0.1`) |
 | `AION_BENCH_RUNS` / `AION_BENCH_ADOPT_RUNS` / `AION_BENCH_OUTPUT` | ضبط القياسات ومخرجاتها |
 
 ## الاختبارات والتحقق
