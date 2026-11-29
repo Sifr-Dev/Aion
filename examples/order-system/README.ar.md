@@ -1,3 +1,5 @@
+<div dir="rtl" align="right">
+
 [English](README.md) | **العربية**
 
 # عرض نظام الطلبات في Aion
@@ -40,3 +42,5 @@ npm run demo
 ## البيانات
 
 يكتب العرض سجل SQLite محليًا تحت `.aion/`. احذف هذا الدليل لإعادة ضبط العرض.
+
+</div>

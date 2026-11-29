@@ -1,3 +1,5 @@
+<div dir="rtl" align="right">
+
 [English](README.md) | **العربية**
 
 # @aion/core
@@ -46,3 +48,5 @@ console.log(await handle.result);
 - `schedule` ينشئ تشغيلات فاصلة ثابتة آمنة من التكرار عبر العمال الموزعين
 
 استخدم `@aion/sqlite` للتخزين الدائم المدمج أو `@aion/postgres` للعمال الموزعين.
+
+</div>
