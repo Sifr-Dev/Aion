@@ -1,3 +1,5 @@
+**English** | [العربية](ar/architecture.md)
+
 # Aion architecture
 
 Aion is built around one principle: **the execution journal is the source of truth, and workers are replaceable projection consumers**. A worker can die at any point. Another worker can rebuild the same state from the journal and continue without application-specific recovery glue.

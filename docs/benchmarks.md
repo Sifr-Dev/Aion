@@ -1,3 +1,5 @@
+**English** | [العربية](ar/benchmarks.md)
+
 # Benchmarks
 
 Aion ships a reproducible benchmark harness in `packages/bench`. The numbers below are orchestration cost — journal writes, lease coordination, scheduling, and projection — measured with near-instant steps so application work does not hide framework overhead.
