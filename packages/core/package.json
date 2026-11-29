@@ -1,5 +1,5 @@
 {
-  "name": "@continuum/core",
+  "name": "@aion/core",
   "version": "0.1.0",
   "description": "Durable execution primitives for resilient TypeScript workflows",
   "type": "module",

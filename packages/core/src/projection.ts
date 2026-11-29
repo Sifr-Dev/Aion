@@ -1,5 +1,5 @@
 import type {
-  ContinuumEvent,
+  AionEvent,
   JsonObject,
   RunSnapshot,
   RunState,
@@ -18,7 +18,7 @@ export interface ProjectRunOptions {
   base?: RunSnapshot;
 }
 
-export function projectRun(events: readonly ContinuumEvent[], options: ProjectRunOptions = {}): RunState | undefined {
+export function projectRun(events: readonly AionEvent[], options: ProjectRunOptions = {}): RunState | undefined {
   const base = options.base;
   let state: RunState | undefined = base ? (structuredClone(base.state) as RunState) : undefined;
   const skipSeq = base ? base.lastSeq : Number.NEGATIVE_INFINITY;
@@ -212,8 +212,8 @@ export function summarizeRun(state: RunState): RunSummary {
   };
 }
 
-export function projectSummaries(events: readonly ContinuumEvent[]): RunSummary[] {
-  const byRun = new Map<string, ContinuumEvent[]>();
+export function projectSummaries(events: readonly AionEvent[]): RunSummary[] {
+  const byRun = new Map<string, AionEvent[]>();
   for (const event of events) {
     const list = byRun.get(event.runId) ?? [];
     list.push(event);
@@ -227,7 +227,7 @@ export function projectSummaries(events: readonly ContinuumEvent[]): RunSummary[
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
-function mutateStep(state: RunState, event: ContinuumEvent, mutate: (step: StepState) => void): void {
+function mutateStep(state: RunState, event: AionEvent, mutate: (step: StepState) => void): void {
   const stepName = optionalString(event.data.step);
   if (!stepName) return;
   const step = state.steps[stepName];

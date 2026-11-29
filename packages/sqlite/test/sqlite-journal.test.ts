@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { WorkflowRuntime, defineStep, defineWorkflow } from "@continuum/core";
+import { WorkflowRuntime, defineStep, defineWorkflow } from "@aion/core";
 import { SqliteJournal } from "../src/index.js";
 
 test("persists event history across journal instances", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "continuum-sqlite-"));
+  const directory = mkdtempSync(join(tmpdir(), "aion-sqlite-"));
   const filename = join(directory, "events.db");
 
   try {
@@ -127,7 +127,7 @@ test("throwing error detail getters do not block rollback", async () => {
 });
 
 test("recovers an interrupted run from a reopened SQLite journal", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "continuum-sqlite-"));
+  const directory = mkdtempSync(join(tmpdir(), "aion-sqlite-"));
   const filename = join(directory, "events.db");
 
   try {

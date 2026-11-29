@@ -6,7 +6,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 
-const connectionString = process.env.CONTINUUM_POSTGRES_TEST_URL;
+const connectionString = process.env.AION_POSTGRES_TEST_URL;
 const postgresTest = connectionString ? test : test.skip;
 const packageDir = path.dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 
@@ -57,7 +57,7 @@ postgresTest("a SIGKILLed worker's run is adopted without duplicating the extern
   // Phase 1: a worker starts the workflow and applies the external effect,
   // then is SIGKILLed before the outcome reaches the journal.
   const first = spawnCrashWorker({
-    CONTINUUM_POSTGRES_TEST_URL: connectionString as string,
+    AION_POSTGRES_TEST_URL: connectionString as string,
     CRASH_RUN_ID: runId,
     CRASH_TABLE: table,
     CRASH_MODE: "start",
@@ -77,7 +77,7 @@ postgresTest("a SIGKILLed worker's run is adopted without duplicating the extern
 
   // Phase 2: an independent process adopts the orphaned run and finishes it.
   const adopter = spawnCrashWorker({
-    CONTINUUM_POSTGRES_TEST_URL: connectionString as string,
+    AION_POSTGRES_TEST_URL: connectionString as string,
     CRASH_RUN_ID: runId,
     CRASH_TABLE: table,
     CRASH_MODE: "adopt",

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { MemoryJournal, WorkflowRuntime, defineStep, defineWorkflow, type RunState } from "@continuum/core";
+import { MemoryJournal, WorkflowRuntime, defineStep, defineWorkflow, type RunState } from "@aion/core";
 import {
   classifyRun,
   formatPhase,

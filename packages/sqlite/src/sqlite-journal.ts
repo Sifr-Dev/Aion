@@ -1,18 +1,18 @@
 import { randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
-import { RunAlreadyExistsError, WorkerLeaseLostError } from "@continuum/core";
+import { RunAlreadyExistsError, WorkerLeaseLostError } from "@aion/core";
 import type {
   AppendEventOptions,
-  ContinuumEvent,
-  ContinuumEventType,
+  AionEvent,
+  AionEventType,
   IntegrityChainHead,
   JournalTransaction,
-  NewContinuumEvent,
+  NewAionEvent,
   RunLease,
   RunSnapshot,
   RunState,
   WorkflowJournal,
-} from "@continuum/core";
+} from "@aion/core";
 
 export interface SqliteJournalOptions {
   filename: string;
@@ -78,7 +78,7 @@ export class SqliteJournal implements WorkflowJournal {
     return new SqliteJournal(":memory:");
   }
 
-  async append(events: readonly NewContinuumEvent[], options: AppendEventOptions = {}): Promise<ContinuumEvent[]> {
+  async append(events: readonly NewAionEvent[], options: AppendEventOptions = {}): Promise<AionEvent[]> {
     if (events.length === 0) return [];
     // Share the in-process file lock with transaction() so a plain append can
     // never busy-wait on a write lock held by an async transaction in this same
@@ -125,7 +125,7 @@ export class SqliteJournal implements WorkflowJournal {
           readIntegrityHead: async () => this.readIntegrityHeadRow(),
           writeIntegrityHead: async (head) => {
             this.db.prepare(`
-              INSERT INTO continuum_integrity_head (id, counter, last_hash)
+              INSERT INTO aion_integrity_head (id, counter, last_hash)
               VALUES (0, ?, ?)
               ON CONFLICT(id) DO UPDATE SET counter = excluded.counter, last_hash = excluded.last_hash
             `).run(head.counter, head.lastHash);
@@ -150,7 +150,7 @@ export class SqliteJournal implements WorkflowJournal {
 
   private readIntegrityHeadRow(): IntegrityChainHead | undefined {
     const row = this.db.prepare(`
-      SELECT counter, last_hash FROM continuum_integrity_head WHERE id = 0
+      SELECT counter, last_hash FROM aion_integrity_head WHERE id = 0
     `).get() as { counter: number; last_hash: string } | undefined;
     // A counter of 0 means "the chain is empty", which is different from "this
     // store keeps no durable head at all"; keep the distinction so verification
@@ -159,20 +159,20 @@ export class SqliteJournal implements WorkflowJournal {
     return { counter: row.counter, lastHash: row.last_hash };
   }
 
-  private lastEventRow(): ContinuumEvent | undefined {
+  private lastEventRow(): AionEvent | undefined {
     const row = this.db.prepare(`
       SELECT seq, event_id, run_id, workflow_name, type, at, data
-      FROM continuum_events
+      FROM aion_events
       ORDER BY seq DESC
       LIMIT 1
     `).get() as EventRow | undefined;
     return row ? rowToEvent(row) : undefined;
   }
 
-  private allEventRows(): ContinuumEvent[] {
+  private allEventRows(): AionEvent[] {
     const rows = this.db.prepare(`
       SELECT seq, event_id, run_id, workflow_name, type, at, data
-      FROM continuum_events
+      FROM aion_events
       ORDER BY seq ASC
     `).all() as unknown as EventRow[];
     return rows.map(rowToEvent);
@@ -184,23 +184,23 @@ export class SqliteJournal implements WorkflowJournal {
    * the caller owns the transaction boundary so chain state and events commit
    * or roll back together.
    */
-  private appendRows(events: readonly NewContinuumEvent[], options: AppendEventOptions = {}): ContinuumEvent[] {
+  private appendRows(events: readonly NewAionEvent[], options: AppendEventOptions = {}): AionEvent[] {
     if (events.length === 0) return [];
     const insert = this.db.prepare(`
-      INSERT INTO continuum_events (event_id, run_id, workflow_name, type, at, data)
+      INSERT INTO aion_events (event_id, run_id, workflow_name, type, at, data)
       VALUES (?, ?, ?, ?, ?, ?)
     `);
     const insertRun = this.db.prepare(`
-      INSERT INTO continuum_runs (run_id, created_at)
+      INSERT INTO aion_runs (run_id, created_at)
       VALUES (?, ?)
     `);
 
-    const appended: ContinuumEvent[] = [];
+    const appended: AionEvent[] = [];
     const lease = options.lease;
     if (lease) {
       const current = this.db.prepare(`
         SELECT worker_id, fencing_token
-        FROM continuum_leases
+        FROM aion_leases
         WHERE run_id = ?
       `).get(lease.runId) as Pick<LeaseRow, "worker_id" | "fencing_token"> | undefined;
       if (
@@ -250,29 +250,29 @@ export class SqliteJournal implements WorkflowJournal {
     return appended;
   }
 
-  async events(runId: string): Promise<ContinuumEvent[]> {
+  async events(runId: string): Promise<AionEvent[]> {
     const rows = this.db.prepare(`
       SELECT seq, event_id, run_id, workflow_name, type, at, data
-      FROM continuum_events
+      FROM aion_events
       WHERE run_id = ?
       ORDER BY seq ASC
     `).all(runId) as unknown as EventRow[];
     return rows.map(rowToEvent);
   }
 
-  async allEvents(): Promise<ContinuumEvent[]> {
+  async allEvents(): Promise<AionEvent[]> {
     const rows = this.db.prepare(`
       SELECT seq, event_id, run_id, workflow_name, type, at, data
-      FROM continuum_events
+      FROM aion_events
       ORDER BY seq ASC
     `).all() as unknown as EventRow[];
     return rows.map(rowToEvent);
   }
 
-  async eventsAfter(runId: string, afterSeq: number): Promise<ContinuumEvent[]> {
+  async eventsAfter(runId: string, afterSeq: number): Promise<AionEvent[]> {
     const rows = this.db.prepare(`
       SELECT seq, event_id, run_id, workflow_name, type, at, data
-      FROM continuum_events
+      FROM aion_events
       WHERE run_id = ? AND seq > ?
       ORDER BY seq ASC
     `).all(runId, afterSeq) as unknown as EventRow[];
@@ -282,7 +282,7 @@ export class SqliteJournal implements WorkflowJournal {
   async runIds(): Promise<string[]> {
     const rows = this.db.prepare(`
       SELECT run_id
-      FROM continuum_events
+      FROM aion_events
       GROUP BY run_id
       ORDER BY MIN(seq) ASC
     `).all() as unknown as Array<{ run_id: string }>;
@@ -291,18 +291,18 @@ export class SqliteJournal implements WorkflowJournal {
 
   async saveRunSnapshot(snapshot: RunSnapshot): Promise<void> {
     this.db.prepare(`
-      INSERT INTO continuum_snapshots (run_id, last_seq, state)
+      INSERT INTO aion_snapshots (run_id, last_seq, state)
       VALUES (?, ?, ?)
       ON CONFLICT(run_id) DO UPDATE SET
         last_seq = excluded.last_seq,
         state = excluded.state
-      WHERE excluded.last_seq >= continuum_snapshots.last_seq
+      WHERE excluded.last_seq >= aion_snapshots.last_seq
     `).run(snapshot.runId, snapshot.lastSeq, JSON.stringify(snapshot.state));
   }
 
   async latestRunSnapshot(runId: string): Promise<RunSnapshot | undefined> {
     const row = this.db.prepare(`
-      SELECT run_id, last_seq, state FROM continuum_snapshots WHERE run_id = ?
+      SELECT run_id, last_seq, state FROM aion_snapshots WHERE run_id = ?
     `).get(runId) as { run_id: string; last_seq: number; state: string } | undefined;
     if (!row) return undefined;
     return {
@@ -320,7 +320,7 @@ export class SqliteJournal implements WorkflowJournal {
     const acquire = this.db.transaction((): RunLease | undefined => {
       const existing = this.db.prepare(`
         SELECT run_id, worker_id, fencing_token, expires_at
-        FROM continuum_leases
+        FROM aion_leases
         WHERE run_id = ?
       `).get(runId) as LeaseRow | undefined;
       // Expiry is evaluated against the database clock, not this process's wall
@@ -333,13 +333,13 @@ export class SqliteJournal implements WorkflowJournal {
       const expiresAt = now + ttlMs;
       if (existing) {
         this.db.prepare(`
-          UPDATE continuum_leases
+          UPDATE aion_leases
           SET worker_id = ?, fencing_token = ?, expires_at = ?
           WHERE run_id = ?
         `).run(workerId, fencingToken, expiresAt, runId);
       } else {
         this.db.prepare(`
-          INSERT INTO continuum_leases (run_id, worker_id, fencing_token, expires_at)
+          INSERT INTO aion_leases (run_id, worker_id, fencing_token, expires_at)
           VALUES (?, ?, ?, ?)
         `).run(runId, workerId, fencingToken, expiresAt);
       }
@@ -350,7 +350,7 @@ export class SqliteJournal implements WorkflowJournal {
 
   async renewRunLease(lease: RunLease, ttlMs: number): Promise<boolean> {
     const result = this.db.prepare(`
-      UPDATE continuum_leases
+      UPDATE aion_leases
       SET expires_at = ${DATABASE_NOW_MS} + ?
       WHERE run_id = ? AND worker_id = ? AND fencing_token = ?
     `).run(ttlMs, lease.runId, lease.workerId, lease.fencingToken);
@@ -359,7 +359,7 @@ export class SqliteJournal implements WorkflowJournal {
 
   async releaseRunLease(lease: RunLease): Promise<void> {
     this.db.prepare(`
-      UPDATE continuum_leases
+      UPDATE aion_leases
       SET expires_at = 0, fencing_token = fencing_token + 1
       WHERE run_id = ? AND worker_id = ? AND fencing_token = ?
     `).run(lease.runId, lease.workerId, lease.fencingToken);
@@ -368,7 +368,7 @@ export class SqliteJournal implements WorkflowJournal {
   async listRunLeases(): Promise<RunLease[]> {
     const rows = this.db.prepare(`
       SELECT run_id, worker_id, fencing_token, expires_at
-      FROM continuum_leases
+      FROM aion_leases
       ORDER BY run_id ASC
     `).all() as unknown as LeaseRow[];
     return rows.map(rowToLease);
@@ -430,7 +430,7 @@ export class SqliteJournal implements WorkflowJournal {
     this.db.exec("BEGIN IMMEDIATE");
     try {
       this.db.exec(`
-      CREATE TABLE IF NOT EXISTS continuum_events (
+      CREATE TABLE IF NOT EXISTS aion_events (
         seq INTEGER PRIMARY KEY AUTOINCREMENT,
         event_id TEXT NOT NULL UNIQUE,
         run_id TEXT NOT NULL,
@@ -440,28 +440,28 @@ export class SqliteJournal implements WorkflowJournal {
         data TEXT NOT NULL CHECK (json_valid(data))
       );
 
-      CREATE INDEX IF NOT EXISTS idx_continuum_events_run_seq
-        ON continuum_events (run_id, seq);
+      CREATE INDEX IF NOT EXISTS idx_aion_events_run_seq
+        ON aion_events (run_id, seq);
 
-      CREATE INDEX IF NOT EXISTS idx_continuum_events_type
-        ON continuum_events (type);
+      CREATE INDEX IF NOT EXISTS idx_aion_events_type
+        ON aion_events (type);
 
-      CREATE TABLE IF NOT EXISTS continuum_runs (
+      CREATE TABLE IF NOT EXISTS aion_runs (
         run_id TEXT PRIMARY KEY,
         created_at INTEGER NOT NULL
       );
 
-      CREATE TABLE IF NOT EXISTS continuum_leases (
+      CREATE TABLE IF NOT EXISTS aion_leases (
         run_id TEXT PRIMARY KEY,
         worker_id TEXT NOT NULL,
         fencing_token INTEGER NOT NULL,
         expires_at INTEGER NOT NULL
       );
 
-      CREATE INDEX IF NOT EXISTS idx_continuum_leases_expiry
-        ON continuum_leases (expires_at);
+      CREATE INDEX IF NOT EXISTS idx_aion_leases_expiry
+        ON aion_leases (expires_at);
 
-      CREATE TABLE IF NOT EXISTS continuum_snapshots (
+      CREATE TABLE IF NOT EXISTS aion_snapshots (
         run_id TEXT PRIMARY KEY,
         last_seq INTEGER NOT NULL,
         state TEXT NOT NULL CHECK (json_valid(state))
@@ -471,34 +471,34 @@ export class SqliteJournal implements WorkflowJournal {
       -- transaction as the events it covers, which is what makes tail
       -- truncation detectable: without a persisted head any prefix of a valid
       -- chain is itself a valid chain.
-      CREATE TABLE IF NOT EXISTS continuum_integrity_head (
+      CREATE TABLE IF NOT EXISTS aion_integrity_head (
         id INTEGER PRIMARY KEY CHECK (id = 0),
         counter INTEGER NOT NULL,
         last_hash TEXT NOT NULL,
         CHECK (counter >= 0)
       );
 
-      INSERT OR IGNORE INTO continuum_runs (run_id, created_at)
+      INSERT OR IGNORE INTO aion_runs (run_id, created_at)
       SELECT run_id, MIN(at)
-      FROM continuum_events
+      FROM aion_events
       WHERE type = 'run.created'
       GROUP BY run_id;
 
       -- Seed the head from the last journaled link when the table is new, so a
       -- database written by an earlier version (or by an adapter-only writer
       -- that predates the head) continues instead of forking at GENESIS.
-      INSERT OR IGNORE INTO continuum_integrity_head (id, counter, last_hash)
+      INSERT OR IGNORE INTO aion_integrity_head (id, counter, last_hash)
       SELECT 0,
         COALESCE(
           (SELECT CAST(json_extract(data, '$."__integrity".i') AS INTEGER) + 1
-           FROM continuum_events
+           FROM aion_events
            ORDER BY seq DESC
            LIMIT 1),
           0
         ),
         COALESCE(
           (SELECT json_extract(data, '$."__integrity".hash')
-           FROM continuum_events
+           FROM aion_events
            ORDER BY seq DESC
            LIMIT 1),
           ''
@@ -536,13 +536,13 @@ async function acquireFileLock(key: string): Promise<() => void> {
   };
 }
 
-function rowToEvent(row: EventRow): ContinuumEvent {
+function rowToEvent(row: EventRow): AionEvent {
   return {
     seq: row.seq,
     eventId: row.event_id,
     runId: row.run_id,
     workflowName: row.workflow_name,
-    type: row.type as ContinuumEventType,
+    type: row.type as AionEventType,
     at: row.at,
     data: JSON.parse(row.data) as Record<string, unknown>,
   };

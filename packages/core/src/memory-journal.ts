@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { RunAlreadyExistsError, WorkerLeaseLostError } from "./errors.js";
-import type { AppendEventOptions, ContinuumEvent, IntegrityChainHead, JournalTransaction, NewContinuumEvent, RunLease, RunSnapshot, WorkflowJournal } from "./types.js";
+import type { AppendEventOptions, AionEvent, IntegrityChainHead, JournalTransaction, NewAionEvent, RunLease, RunSnapshot, WorkflowJournal } from "./types.js";
 
 export class MemoryJournal implements WorkflowJournal {
-  private readonly rows: ContinuumEvent[] = [];
+  private readonly rows: AionEvent[] = [];
   private readonly leases = new Map<string, RunLease>();
   private readonly snapshots = new Map<string, RunSnapshot>();
   private integrityChainHead: IntegrityChainHead | undefined;
   private chain: Promise<unknown> = Promise.resolve();
   private seq = 0;
 
-  async append(events: readonly NewContinuumEvent[], options: AppendEventOptions = {}): Promise<ContinuumEvent[]> {
+  async append(events: readonly NewAionEvent[], options: AppendEventOptions = {}): Promise<AionEvent[]> {
     if (options.lease) {
       const lease = options.lease;
       const current = this.leases.get(lease.runId);
@@ -33,9 +33,9 @@ export class MemoryJournal implements WorkflowJournal {
       createdInBatch.add(event.runId);
     }
 
-    const appended: ContinuumEvent[] = [];
+    const appended: AionEvent[] = [];
     for (const event of events) {
-      const stored: ContinuumEvent = {
+      const stored: AionEvent = {
         ...event,
         data: structuredClone(event.data),
         seq: ++this.seq,
@@ -93,18 +93,18 @@ export class MemoryJournal implements WorkflowJournal {
     return this.integrityChainHead ? { ...this.integrityChainHead } : undefined;
   }
 
-  async events(runId: string): Promise<ContinuumEvent[]> {
+  async events(runId: string): Promise<AionEvent[]> {
     return this.rows.filter((event) => event.runId === runId).sort((a, b) => a.seq - b.seq).map(cloneEvent);
   }
 
-  async eventsAfter(runId: string, afterSeq: number): Promise<ContinuumEvent[]> {
+  async eventsAfter(runId: string, afterSeq: number): Promise<AionEvent[]> {
     return this.rows
       .filter((event) => event.runId === runId && event.seq > afterSeq)
       .sort((a, b) => a.seq - b.seq)
       .map(cloneEvent);
   }
 
-  async allEvents(): Promise<ContinuumEvent[]> {
+  async allEvents(): Promise<AionEvent[]> {
     return [...this.rows].sort((a, b) => a.seq - b.seq).map(cloneEvent);
   }
 
@@ -158,6 +158,6 @@ export class MemoryJournal implements WorkflowJournal {
   }
 }
 
-function cloneEvent(event: ContinuumEvent): ContinuumEvent {
+function cloneEvent(event: AionEvent): AionEvent {
   return { ...event, data: structuredClone(event.data) };
 }

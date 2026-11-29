@@ -1,5 +1,5 @@
 import pg from "pg";
-import { WorkflowRuntime, defineStep, defineWorkflow } from "@continuum/core";
+import { WorkflowRuntime, defineStep, defineWorkflow } from "@aion/core";
 import { PostgresJournal } from "../src/index.js";
 
 // Helper process for process-crash.test.ts.
@@ -10,13 +10,13 @@ import { PostgresJournal } from "../src/index.js";
 //   adopt — recovers orphaned runs and finishes them, printing the final
 //           run status as JSON on stdout.
 
-const connectionString = process.env.CONTINUUM_POSTGRES_TEST_URL;
+const connectionString = process.env.AION_POSTGRES_TEST_URL;
 const runId = process.env.CRASH_RUN_ID;
 const table = process.env.CRASH_TABLE;
 const mode = process.env.CRASH_MODE;
 
 if (!connectionString || !runId || !table || !mode) {
-  throw new Error("CONTINUUM_POSTGRES_TEST_URL, CRASH_RUN_ID, CRASH_TABLE and CRASH_MODE are required");
+  throw new Error("AION_POSTGRES_TEST_URL, CRASH_RUN_ID, CRASH_TABLE and CRASH_MODE are required");
 }
 const conn = connectionString;
 const crashRunId = runId;

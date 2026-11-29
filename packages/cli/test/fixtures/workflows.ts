@@ -1,4 +1,4 @@
-import { defineStep, defineWorkflow } from "@continuum/core";
+import { defineStep, defineWorkflow } from "@aion/core";
 
 /**
  * Fixtures for the CLI end-to-end test. Each workflow is a separate export so a

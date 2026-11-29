@@ -1,5 +1,5 @@
 {
-  "name": "continuum",
+  "name": "aion",
   "version": "0.1.0",
   "private": true,
   "description": "Aion: TypeScript durable execution framework for resilient application workflows",
@@ -9,11 +9,11 @@
     "examples/order-system"
   ],
   "scripts": {
-    "build": "npm run build --workspace @continuum/core && npm run build --workspace @continuum/sqlite && npm run build --workspace @continuum/postgres && npm run build --workspace @continuum/cli && npm run build --workspace @continuum/order-system-demo",
+    "build": "npm run build --workspace @aion/core && npm run build --workspace @aion/sqlite && npm run build --workspace @aion/postgres && npm run build --workspace @aion/cli && npm run build --workspace @aion/order-system-demo",
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run build --workspace @continuum/core && npm run build --workspace @continuum/sqlite && npm run build --workspace @continuum/postgres && npm run typecheck --workspaces --if-present",
-    "demo": "npm run dev --workspace @continuum/order-system-demo",
-    "bench": "npm run bench --workspace @continuum/bench"
+    "typecheck": "npm run build --workspace @aion/core && npm run build --workspace @aion/sqlite && npm run build --workspace @aion/postgres && npm run typecheck --workspaces --if-present",
+    "demo": "npm run dev --workspace @aion/order-system-demo",
+    "bench": "npm run bench --workspace @aion/bench"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",

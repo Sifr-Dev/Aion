@@ -1,4 +1,4 @@
-import { defineStep, defineWorkflow } from "@continuum/core";
+import { defineStep, defineWorkflow } from "@aion/core";
 import { DemoServices, type OrderInput, type Payment, type Reservation, type Shipment } from "./services.js";
 
 export interface CheckoutOutputs {

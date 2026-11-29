@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ContinuumMetrics, MemoryJournal, WorkflowRuntime, defineStep, defineWorkflow } from "../src/index.js";
+import { AionMetrics, MemoryJournal, WorkflowRuntime, defineStep, defineWorkflow } from "../src/index.js";
 
 test("metrics observer accumulates step counts, durations, and run completions", async () => {
-  const metrics = new ContinuumMetrics();
+  const metrics = new AionMetrics();
   const fast = defineStep<{}, string>({ name: "fast", execute: () => "ok" });
   let calls = 0;
   const flaky = defineStep<{}, string>({
@@ -25,9 +25,9 @@ test("metrics observer accumulates step counts, durations, and run completions",
   await runtime.close();
 
   const text = metrics.textFormat();
-  assert.match(text, /continuum_step_executions_total\{workflow="metrics-workflow",step="fast",outcome="succeeded"\} 1/);
-  assert.match(text, /continuum_step_executions_total\{workflow="metrics-workflow",step="flaky",outcome="failed"\} 1/);
-  assert.match(text, /continuum_step_executions_total\{workflow="metrics-workflow",step="flaky",outcome="succeeded"\} 1/);
-  assert.match(text, /continuum_step_duration_ms_count\{workflow="metrics-workflow",step="fast"\} 1/);
-  assert.match(text, /continuum_runs_completed_total\{workflow="metrics-workflow",status="succeeded"\} 1/);
+  assert.match(text, /aion_step_executions_total\{workflow="metrics-workflow",step="fast",outcome="succeeded"\} 1/);
+  assert.match(text, /aion_step_executions_total\{workflow="metrics-workflow",step="flaky",outcome="failed"\} 1/);
+  assert.match(text, /aion_step_executions_total\{workflow="metrics-workflow",step="flaky",outcome="succeeded"\} 1/);
+  assert.match(text, /aion_step_duration_ms_count\{workflow="metrics-workflow",step="fast"\} 1/);
+  assert.match(text, /aion_runs_completed_total\{workflow="metrics-workflow",status="succeeded"\} 1/);
 });

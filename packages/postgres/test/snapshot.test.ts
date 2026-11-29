@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
-import { WorkflowRuntime, projectRun, type NewContinuumEvent } from "@continuum/core";
+import { WorkflowRuntime, projectRun, type NewAionEvent } from "@aion/core";
 import { PostgresJournal } from "../src/index.js";
 
-const connectionString = process.env.CONTINUUM_POSTGRES_TEST_URL;
+const connectionString = process.env.AION_POSTGRES_TEST_URL;
 const pgTest = connectionString ? test : test.skip;
 
-function created(runId: string): NewContinuumEvent {
+function created(runId: string): NewAionEvent {
   return {
     runId,
     workflowName: "wf",

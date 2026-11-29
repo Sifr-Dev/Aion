@@ -17,7 +17,7 @@ if (!filename || !holdMsRaw) {
 const db = new Database(filename);
 db.pragma("journal_mode = WAL");
 db.exec(`
-  CREATE TABLE IF NOT EXISTS continuum_leases (
+  CREATE TABLE IF NOT EXISTS aion_leases (
     run_id TEXT PRIMARY KEY,
     worker_id TEXT NOT NULL,
     fencing_token INTEGER NOT NULL,
@@ -28,7 +28,7 @@ db.exec(`
 db.exec("BEGIN IMMEDIATE");
 // Expire the lease so that, once the lock clears, a challenger is allowed to
 // take ownership. Holding the write lock is what makes the race interesting.
-db.prepare("UPDATE continuum_leases SET expires_at = 0 WHERE run_id = ?").run(runId);
+db.prepare("UPDATE aion_leases SET expires_at = 0 WHERE run_id = ?").run(runId);
 
 process.stdout.write("locked\n");
 

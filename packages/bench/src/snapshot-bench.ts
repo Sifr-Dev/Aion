@@ -1,10 +1,10 @@
-import { MemoryJournal, WorkflowRuntime, projectRun, type NewContinuumEvent } from "@continuum/core";
+import { MemoryJournal, WorkflowRuntime, projectRun, type NewAionEvent } from "@aion/core";
 
 const ITERATIONS = 300;
 const EVENTS = 2000;
 const runId = "snapshot-benchmark";
 
-function created(): NewContinuumEvent {
+function created(): NewAionEvent {
   return {
     runId,
     workflowName: "wf",

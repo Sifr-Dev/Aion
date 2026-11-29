@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
-import { IntegrityJournal, RunAlreadyExistsError, verifyEventChain } from "@continuum/core";
+import { IntegrityJournal, RunAlreadyExistsError, verifyEventChain } from "@aion/core";
 import { SqliteJournal } from "../src/index.js";
 
 const testDir = dirname(new URL(import.meta.url).pathname);
@@ -13,7 +13,7 @@ const writerScript = join(testDir, "integrity-writer.ts");
 const tsxBin = join(testDir, "../../../node_modules/.bin/tsx");
 
 function withTempDb(run: (filename: string) => Promise<void>): Promise<void> {
-  const directory = mkdtempSync(join(tmpdir(), "continuum-integrity-"));
+  const directory = mkdtempSync(join(tmpdir(), "aion-integrity-"));
   return (async () => {
     try {
       await run(join(directory, "events.db"));
@@ -163,7 +163,7 @@ test("deleting the newest rows is detected through the durable SQLite head", asy
     await raw.close();
     const { default: Database } = await import("better-sqlite3");
     const db = new Database(filename);
-    db.prepare("DELETE FROM continuum_events WHERE seq = (SELECT MAX(seq) FROM continuum_events)").run();
+    db.prepare("DELETE FROM aion_events WHERE seq = (SELECT MAX(seq) FROM aion_events)").run();
     db.close();
 
     const reopened = new IntegrityJournal(new SqliteJournal(filename));

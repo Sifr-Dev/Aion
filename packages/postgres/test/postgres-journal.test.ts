@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
-import { WorkflowRuntime, defineStep, defineWorkflow } from "@continuum/core";
+import { WorkflowRuntime, defineStep, defineWorkflow } from "@aion/core";
 import { PostgresJournal } from "../src/index.js";
 
-const connectionString = process.env.CONTINUUM_POSTGRES_TEST_URL;
+const connectionString = process.env.AION_POSTGRES_TEST_URL;
 const postgresTest = connectionString ? test : test.skip;
 
 postgresTest("concurrent lease acquisition has exactly one winner", async () => {

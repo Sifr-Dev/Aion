@@ -5,10 +5,10 @@ import {
   WorkflowRuntime,
   defineStep,
   defineWorkflow,
-  type ContinuumEvent,
+  type AionEvent,
 } from "../src/index.js";
 
-function runtime(journal = new MemoryJournal(), observers: Array<{ onEvent?: (event: ContinuumEvent) => void }> = []) {
+function runtime(journal = new MemoryJournal(), observers: Array<{ onEvent?: (event: AionEvent) => void }> = []) {
   return new WorkflowRuntime({ journal, context: {}, observers, random: () => 0.5 });
 }
 
@@ -98,7 +98,7 @@ test("fails compensation explicitly when a side-effecting step has no compensati
 test("emits custom domain events and notifies observers in journal order", async () => {
   const seen: string[] = [];
   const observer = {
-    onEvent(event: ContinuumEvent) {
+    onEvent(event: AionEvent) {
       seen.push(event.type);
     },
   };

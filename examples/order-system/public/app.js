@@ -348,7 +348,7 @@ function renderEffects() {
 }
 
 async function api(path, options = {}, retryWithToken = true) {
-  const token = localStorage.getItem("continuum-operator-token");
+  const token = localStorage.getItem("aion-operator-token");
   const response = await fetch(path, {
     ...options,
     headers: {
@@ -358,10 +358,10 @@ async function api(path, options = {}, retryWithToken = true) {
     },
   });
   if (response.status === 401 && retryWithToken) {
-    localStorage.removeItem("continuum-operator-token");
-    const entered = window.prompt("Operator token required by this Continuum server");
+    localStorage.removeItem("aion-operator-token");
+    const entered = window.prompt("Operator token required by this Aion server");
     if (entered) {
-      localStorage.setItem("continuum-operator-token", entered);
+      localStorage.setItem("aion-operator-token", entered);
       return api(path, options, false);
     }
   }

@@ -1,18 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { Pool, type PoolClient, type PoolConfig } from "pg";
-import { RunAlreadyExistsError, WorkerLeaseLostError } from "@continuum/core";
+import { RunAlreadyExistsError, WorkerLeaseLostError } from "@aion/core";
 import type {
   AppendEventOptions,
-  ContinuumEvent,
-  ContinuumEventType,
+  AionEvent,
+  AionEventType,
   IntegrityChainHead,
   JournalTransaction,
-  NewContinuumEvent,
+  NewAionEvent,
   RunLease,
   RunSnapshot,
   RunState,
   WorkflowJournal,
-} from "@continuum/core";
+} from "@aion/core";
 
 export type PostgresJournalOptions = PoolConfig & {
   /** Existing pools are not closed by the journal. */
@@ -58,7 +58,7 @@ export class PostgresJournal implements WorkflowJournal {
     this.ready = this.migrate();
   }
 
-  async append(events: readonly NewContinuumEvent[], options: AppendEventOptions = {}): Promise<ContinuumEvent[]> {
+  async append(events: readonly NewAionEvent[], options: AppendEventOptions = {}): Promise<AionEvent[]> {
     if (events.length === 0) return [];
     await this.ready;
     const client = await this.pool.connect();
@@ -107,7 +107,7 @@ export class PostgresJournal implements WorkflowJournal {
             headLocked = true;
           }
           await client.query(
-            `UPDATE continuum_integrity_head
+            `UPDATE aion_integrity_head
              SET counter = $1, last_hash = $2
              WHERE id = 0`,
             [head.counter, head.lastHash],
@@ -116,7 +116,7 @@ export class PostgresJournal implements WorkflowJournal {
         lastEvent: async () => {
           const result = await client.query<EventRow>(
             `SELECT seq, event_id, run_id, workflow_name, type, at, data
-             FROM continuum_events
+             FROM aion_events
              ORDER BY seq DESC
              LIMIT 1`,
           );
@@ -126,7 +126,7 @@ export class PostgresJournal implements WorkflowJournal {
         allEvents: async () => {
           const result = await client.query<EventRow>(
             `SELECT seq, event_id, run_id, workflow_name, type, at, data
-             FROM continuum_events
+             FROM aion_events
              ORDER BY seq ASC`,
           );
           return result.rows.map(rowToEvent);
@@ -149,7 +149,7 @@ export class PostgresJournal implements WorkflowJournal {
 
   private async readIntegrityHeadRow(source: Pool | PoolClient, forUpdate: boolean): Promise<IntegrityChainHead | undefined> {
     const result = await source.query<{ counter: string | number; last_hash: string }>(
-      `SELECT counter, last_hash FROM continuum_integrity_head WHERE id = 0${forUpdate ? " FOR UPDATE" : ""}`,
+      `SELECT counter, last_hash FROM aion_integrity_head WHERE id = 0${forUpdate ? " FOR UPDATE" : ""}`,
     );
     const row = result.rows[0];
     if (!row) return undefined;
@@ -166,16 +166,16 @@ export class PostgresJournal implements WorkflowJournal {
    */
   private async appendRows(
     client: PoolClient,
-    events: readonly NewContinuumEvent[],
+    events: readonly NewAionEvent[],
     options: AppendEventOptions,
-  ): Promise<ContinuumEvent[]> {
+  ): Promise<AionEvent[]> {
     if (events.length === 0) return [];
-    const appended: ContinuumEvent[] = [];
+    const appended: AionEvent[] = [];
     const lease = options.lease;
     if (lease) {
       const leaseCheck = await client.query(
         `SELECT worker_id, fencing_token
-         FROM continuum_leases
+         FROM aion_leases
          WHERE run_id = $1
          FOR UPDATE`,
         [lease.runId],
@@ -196,7 +196,7 @@ export class PostgresJournal implements WorkflowJournal {
       const at = event.at ?? Date.now();
       if (event.type === "run.created") {
         const created = await client.query(
-          `INSERT INTO continuum_runs (run_id, created_at)
+          `INSERT INTO aion_runs (run_id, created_at)
            VALUES ($1, $2)
            ON CONFLICT (run_id) DO NOTHING`,
           [event.runId, at],
@@ -204,7 +204,7 @@ export class PostgresJournal implements WorkflowJournal {
         if (created.rowCount !== 1) throw new RunAlreadyExistsError(event.runId);
       }
       const inserted = await client.query<{ seq: number | string }>(
-        `INSERT INTO continuum_events (event_id, run_id, workflow_name, type, at, data)
+        `INSERT INTO aion_events (event_id, run_id, workflow_name, type, at, data)
          VALUES ($1, $2, $3, $4, $5, $6::jsonb)
          RETURNING seq`,
         [eventId, event.runId, event.workflowName, event.type, at, JSON.stringify(event.data)],
@@ -222,11 +222,11 @@ export class PostgresJournal implements WorkflowJournal {
     return appended;
   }
 
-  async events(runId: string): Promise<ContinuumEvent[]> {
+  async events(runId: string): Promise<AionEvent[]> {
     await this.ready;
     const result = await this.pool.query<EventRow>(
       `SELECT seq, event_id, run_id, workflow_name, type, at, data
-       FROM continuum_events
+       FROM aion_events
        WHERE run_id = $1
        ORDER BY seq ASC`,
       [runId],
@@ -234,11 +234,11 @@ export class PostgresJournal implements WorkflowJournal {
     return result.rows.map(rowToEvent);
   }
 
-  async eventsAfter(runId: string, afterSeq: number): Promise<ContinuumEvent[]> {
+  async eventsAfter(runId: string, afterSeq: number): Promise<AionEvent[]> {
     await this.ready;
     const result = await this.pool.query<EventRow>(
       `SELECT seq, event_id, run_id, workflow_name, type, at, data
-       FROM continuum_events
+       FROM aion_events
        WHERE run_id = $1 AND seq > $2
        ORDER BY seq ASC`,
       [runId, afterSeq],
@@ -246,11 +246,11 @@ export class PostgresJournal implements WorkflowJournal {
     return result.rows.map(rowToEvent);
   }
 
-  async allEvents(): Promise<ContinuumEvent[]> {
+  async allEvents(): Promise<AionEvent[]> {
     await this.ready;
     const result = await this.pool.query<EventRow>(
       `SELECT seq, event_id, run_id, workflow_name, type, at, data
-       FROM continuum_events
+       FROM aion_events
        ORDER BY seq ASC`,
     );
     return result.rows.map(rowToEvent);
@@ -260,7 +260,7 @@ export class PostgresJournal implements WorkflowJournal {
     await this.ready;
     const result = await this.pool.query<{ run_id: string }>(
       `SELECT run_id
-       FROM continuum_runs
+       FROM aion_runs
        ORDER BY created_at ASC, run_id ASC`,
     );
     return result.rows.map((row) => row.run_id);
@@ -269,11 +269,11 @@ export class PostgresJournal implements WorkflowJournal {
   async saveRunSnapshot(snapshot: RunSnapshot): Promise<void> {
     await this.ready;
     await this.pool.query(
-      `INSERT INTO continuum_snapshots (run_id, last_seq, state)
+      `INSERT INTO aion_snapshots (run_id, last_seq, state)
        VALUES ($1, $2, $3::jsonb)
        ON CONFLICT (run_id) DO UPDATE
        SET last_seq = EXCLUDED.last_seq, state = EXCLUDED.state
-       WHERE EXCLUDED.last_seq >= continuum_snapshots.last_seq`,
+       WHERE EXCLUDED.last_seq >= aion_snapshots.last_seq`,
       [snapshot.runId, snapshot.lastSeq, JSON.stringify(snapshot.state)],
     );
   }
@@ -281,7 +281,7 @@ export class PostgresJournal implements WorkflowJournal {
   async latestRunSnapshot(runId: string): Promise<RunSnapshot | undefined> {
     await this.ready;
     const result = await this.pool.query<{ run_id: string; last_seq: string | number; state: RunState }>(
-      `SELECT run_id, last_seq, state FROM continuum_snapshots WHERE run_id = $1`,
+      `SELECT run_id, last_seq, state FROM aion_snapshots WHERE run_id = $1`,
       [runId],
     );
     const row = result.rows[0];
@@ -295,13 +295,13 @@ export class PostgresJournal implements WorkflowJournal {
     // comparison. Using each worker's own clock would let a host with a fast
     // clock steal a live lease, and a slow host would keep an expired one alive.
     const result = await this.pool.query<LeaseRow>(
-      `INSERT INTO continuum_leases (run_id, worker_id, fencing_token, expires_at)
+      `INSERT INTO aion_leases (run_id, worker_id, fencing_token, expires_at)
        VALUES ($1, $2, 1, ${DATABASE_NOW_MS} + $3::bigint)
        ON CONFLICT (run_id) DO UPDATE
        SET worker_id = EXCLUDED.worker_id,
-           fencing_token = continuum_leases.fencing_token + 1,
+           fencing_token = aion_leases.fencing_token + 1,
            expires_at = ${DATABASE_NOW_MS} + $3::bigint
-       WHERE continuum_leases.expires_at <= ${DATABASE_NOW_MS}
+       WHERE aion_leases.expires_at <= ${DATABASE_NOW_MS}
        RETURNING run_id, worker_id, fencing_token, expires_at`,
       [runId, workerId, ttlMs],
     );
@@ -312,7 +312,7 @@ export class PostgresJournal implements WorkflowJournal {
   async renewRunLease(lease: RunLease, ttlMs: number): Promise<boolean> {
     await this.ready;
     const result = await this.pool.query(
-      `UPDATE continuum_leases
+      `UPDATE aion_leases
        SET expires_at = ${DATABASE_NOW_MS} + $4::bigint
        WHERE run_id = $1 AND worker_id = $2 AND fencing_token = $3`,
       [lease.runId, lease.workerId, lease.fencingToken, ttlMs],
@@ -323,7 +323,7 @@ export class PostgresJournal implements WorkflowJournal {
   async releaseRunLease(lease: RunLease): Promise<void> {
     await this.ready;
     await this.pool.query(
-      `UPDATE continuum_leases
+      `UPDATE aion_leases
        SET expires_at = 0, fencing_token = fencing_token + 1
        WHERE run_id = $1 AND worker_id = $2 AND fencing_token = $3`,
       [lease.runId, lease.workerId, lease.fencingToken],
@@ -334,7 +334,7 @@ export class PostgresJournal implements WorkflowJournal {
     await this.ready;
     const result = await this.pool.query<LeaseRow>(
       `SELECT run_id, worker_id, fencing_token, expires_at
-       FROM continuum_leases
+       FROM aion_leases
        ORDER BY run_id ASC`,
     );
     return result.rows.map(rowToLease);
@@ -352,7 +352,7 @@ export class PostgresJournal implements WorkflowJournal {
     try {
       await client.query("SELECT pg_advisory_lock($1)", [MIGRATION_LOCK_KEY]);
       await client.query(`
-        CREATE TABLE IF NOT EXISTS continuum_events (
+        CREATE TABLE IF NOT EXISTS aion_events (
           seq BIGSERIAL PRIMARY KEY,
           event_id TEXT NOT NULL UNIQUE,
           run_id TEXT NOT NULL,
@@ -362,35 +362,35 @@ export class PostgresJournal implements WorkflowJournal {
           data JSONB NOT NULL
         );
 
-        CREATE INDEX IF NOT EXISTS idx_continuum_events_run_seq
-          ON continuum_events (run_id, seq);
+        CREATE INDEX IF NOT EXISTS idx_aion_events_run_seq
+          ON aion_events (run_id, seq);
 
-        CREATE INDEX IF NOT EXISTS idx_continuum_events_type
-          ON continuum_events (type);
+        CREATE INDEX IF NOT EXISTS idx_aion_events_type
+          ON aion_events (type);
 
-        CREATE TABLE IF NOT EXISTS continuum_runs (
+        CREATE TABLE IF NOT EXISTS aion_runs (
           run_id TEXT PRIMARY KEY,
           created_at BIGINT NOT NULL
         );
 
-        INSERT INTO continuum_runs (run_id, created_at)
+        INSERT INTO aion_runs (run_id, created_at)
         SELECT run_id, MIN(at)
-        FROM continuum_events
+        FROM aion_events
         WHERE type = 'run.created'
         GROUP BY run_id
         ON CONFLICT (run_id) DO NOTHING;
 
-        CREATE TABLE IF NOT EXISTS continuum_leases (
+        CREATE TABLE IF NOT EXISTS aion_leases (
           run_id TEXT PRIMARY KEY,
           worker_id TEXT NOT NULL,
           fencing_token BIGINT NOT NULL,
           expires_at BIGINT NOT NULL
         );
 
-        CREATE INDEX IF NOT EXISTS idx_continuum_leases_expiry
-          ON continuum_leases (expires_at);
+        CREATE INDEX IF NOT EXISTS idx_aion_leases_expiry
+          ON aion_leases (expires_at);
 
-        CREATE TABLE IF NOT EXISTS continuum_snapshots (
+        CREATE TABLE IF NOT EXISTS aion_snapshots (
           run_id TEXT PRIMARY KEY,
           last_seq BIGINT NOT NULL,
           state JSONB NOT NULL
@@ -399,22 +399,22 @@ export class PostgresJournal implements WorkflowJournal {
         -- Durable hash-chain head. One row, id 0. It is advanced in the same
         -- transaction as the events it covers and locked FOR UPDATE by every
         -- writer, which serializes chain writers across processes and hosts.
-        CREATE TABLE IF NOT EXISTS continuum_integrity_head (
+        CREATE TABLE IF NOT EXISTS aion_integrity_head (
           id INTEGER PRIMARY KEY,
           counter BIGINT NOT NULL,
           last_hash TEXT NOT NULL,
-          CONSTRAINT continuum_integrity_head_single_row CHECK (id = 0),
-          CONSTRAINT continuum_integrity_head_counter_nonnegative CHECK (counter >= 0)
+          CONSTRAINT aion_integrity_head_single_row CHECK (id = 0),
+          CONSTRAINT aion_integrity_head_counter_nonnegative CHECK (counter >= 0)
         );
 
         -- Seed the head from the last journaled link when the row is new, so a
         -- database written by an earlier version continues instead of forking
         -- at GENESIS. Existing rows are never overwritten.
-        INSERT INTO continuum_integrity_head (id, counter, last_hash)
+        INSERT INTO aion_integrity_head (id, counter, last_hash)
         SELECT 0,
           COALESCE(
             (SELECT (data #>> '{__integrity,i}')::bigint + 1
-             FROM continuum_events
+             FROM aion_events
              WHERE data #>> '{__integrity,i}' IS NOT NULL
              ORDER BY seq DESC
              LIMIT 1),
@@ -422,7 +422,7 @@ export class PostgresJournal implements WorkflowJournal {
           ),
           COALESCE(
             (SELECT data #>> '{__integrity,hash}'
-             FROM continuum_events
+             FROM aion_events
              WHERE data #>> '{__integrity,hash}' IS NOT NULL
              ORDER BY seq DESC
              LIMIT 1),
@@ -437,13 +437,13 @@ export class PostgresJournal implements WorkflowJournal {
   }
 }
 
-function rowToEvent(row: EventRow): ContinuumEvent {
+function rowToEvent(row: EventRow): AionEvent {
   return {
     seq: Number(row.seq),
     eventId: row.event_id,
     runId: row.run_id,
     workflowName: row.workflow_name,
-    type: row.type as ContinuumEventType,
+    type: row.type as AionEventType,
     at: Number(row.at),
     data: readJsonObject(row.data),
   };

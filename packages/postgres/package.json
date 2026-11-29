@@ -1,7 +1,7 @@
 {
-  "name": "@continuum/postgres",
+  "name": "@aion/postgres",
   "version": "0.1.0",
-  "description": "PostgreSQL journal adapter for distributed Continuum workers",
+  "description": "PostgreSQL journal adapter for distributed Aion workers",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,7 +21,7 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@continuum/core": "0.1.0",
+    "@aion/core": "0.1.0",
     "pg": "^8.23.1"
   },
   "devDependencies": {

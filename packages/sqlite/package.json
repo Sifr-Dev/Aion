@@ -1,7 +1,7 @@
 {
-  "name": "@continuum/sqlite",
+  "name": "@aion/sqlite",
   "version": "0.1.0",
-  "description": "SQLite journal adapter for Continuum durable workflows",
+  "description": "SQLite journal adapter for Aion durable workflows",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,7 +21,7 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@continuum/core": "0.1.0",
+    "@aion/core": "0.1.0",
     "better-sqlite3": "^13.2.0"
   },
   "devDependencies": {

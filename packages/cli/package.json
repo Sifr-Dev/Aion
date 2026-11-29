@@ -1,10 +1,10 @@
 {
-  "name": "@continuum/cli",
+  "name": "@aion/cli",
   "version": "0.1.0",
-  "description": "Operations CLI for Continuum durable workflows",
+  "description": "Operations CLI for Aion durable workflows",
   "type": "module",
   "bin": {
-    "continuum": "./dist/cli.js"
+    "aion": "./dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -24,9 +24,9 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@continuum/core": "0.1.0",
-    "@continuum/postgres": "0.1.0",
-    "@continuum/sqlite": "0.1.0"
+    "@aion/core": "0.1.0",
+    "@aion/postgres": "0.1.0",
+    "@aion/sqlite": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",

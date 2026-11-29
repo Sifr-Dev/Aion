@@ -4,32 +4,32 @@ import { createServer, type Server } from "node:http";
 import { parseArgs } from "node:util";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { ContinuumMetrics, IntegrityJournal, WorkflowRuntime, nextCronOccurrence, parseCron, projectRun, summarizeRun, verifyEventChain, type AnyWorkflowDefinition, type RunSummary, type WorkflowJournal } from "@continuum/core";
-import { PostgresJournal } from "@continuum/postgres";
-import { SqliteJournal } from "@continuum/sqlite";
+import { AionMetrics, IntegrityJournal, WorkflowRuntime, nextCronOccurrence, parseCron, projectRun, summarizeRun, verifyEventChain, type AnyWorkflowDefinition, type RunSummary, type WorkflowJournal } from "@aion/core";
+import { PostgresJournal } from "@aion/postgres";
+import { SqliteJournal } from "@aion/sqlite";
 import { formatRunSummary, formatStepTable, json, parseWorkflowSelector, table } from "./format.js";
 import { classifyRun, formatPhase, formatRecoveryReport, recoveryExitCode, settleRuns } from "./status.js";
 
-const HELP = `continuum - operations CLI for durable workflows
+const HELP = `aion - operations CLI for durable workflows
 
 Usage:
-  continuum list [--db file]
-  continuum inspect <run-id> [--db file] [--events]
-  continuum start <workflow[@version]> --workflows module.js --input '{"json":true}' [--db file] [--wait]
-  continuum cancel <run-id> [--db file] [--workflows module.js] [--reason text]
-  continuum signal <run-id> <signal-name> [--payload '{"json":true}'] [--db file]
-  continuum query <run-id> <query-name> --workflows module.js [--db file]
-  continuum recover --workflows module.js [--db file] [--recover-timeout ms] [--events]
-  continuum worker --workflows module.js [--db file] [--postgres url] [--lease-ttl ms] [--metrics-port port] [--shutdown-grace ms] [--max-concurrent-steps n]
-  continuum leases [--db file] [--postgres url]
-  continuum export [--db file] [--out file]
-  continuum verify [--db file] [--postgres url]
-  continuum next "<cron>" [count]
+  aion list [--db file]
+  aion inspect <run-id> [--db file] [--events]
+  aion start <workflow[@version]> --workflows module.js --input '{"json":true}' [--db file] [--wait]
+  aion cancel <run-id> [--db file] [--workflows module.js] [--reason text]
+  aion signal <run-id> <signal-name> [--payload '{"json":true}'] [--db file]
+  aion query <run-id> <query-name> --workflows module.js [--db file]
+  aion recover --workflows module.js [--db file] [--recover-timeout ms] [--events]
+  aion worker --workflows module.js [--db file] [--postgres url] [--lease-ttl ms] [--metrics-port port] [--shutdown-grace ms] [--max-concurrent-steps n]
+  aion leases [--db file] [--postgres url]
+  aion export [--db file] [--out file]
+  aion verify [--db file] [--postgres url]
+  aion next "<cron>" [count]
 
 Examples:
-  continuum start checkout@1 --workflows ./dist/workflows.js --input '{"orderId":"ord_1"}' --wait
-  continuum inspect 2ba6... --events
-  continuum recover --workflows ./dist/workflows.js
+  aion start checkout@1 --workflows ./dist/workflows.js --input '{"orderId":"ord_1"}' --wait
+  aion inspect 2ba6... --events
+  aion recover --workflows ./dist/workflows.js
 `;
 
 async function main(argv: string[]): Promise<number> {
@@ -43,7 +43,7 @@ async function main(argv: string[]): Promise<number> {
     args: rest,
     allowPositionals: true,
     options: {
-      db: { type: "string", default: "./continuum.db" },
+      db: { type: "string", default: "./aion.db" },
       workflows: { type: "string" },
       input: { type: "string" },
       out: { type: "string" },
@@ -196,7 +196,7 @@ async function main(argv: string[]): Promise<number> {
         if (values.workflows) {
           for (const workflow of await loadWorkflows(String(values.workflows))) runtime.registerWorkflow(workflow);
         }
-        await runtime.cancel(runId, values.reason ? String(values.reason) : "Cancelled from continuum CLI");
+        await runtime.cancel(runId, values.reason ? String(values.reason) : "Cancelled from aion CLI");
         if (values.workflows) {
           const state = await runtime.waitForRun(runId);
           console.log(`Cancellation finished for ${runId} with status ${state.status}`);
@@ -212,7 +212,7 @@ async function main(argv: string[]): Promise<number> {
             console.log(`Cancellation requested for ${runId}; status is still ${state?.status ?? "unknown"}.`);
             if (phase) {
               console.log(`  phase: ${phase.phase} — ${phase.detail}`);
-              if (phase.signal) console.log(`  unblock separately: continuum signal ${runId} ${phase.signal} --payload '{"approved":false}'`);
+              if (phase.signal) console.log(`  unblock separately: aion signal ${runId} ${phase.signal} --payload '{"approved":false}'`);
             }
             console.log("  A worker holding this workflow definition must adopt the run to finish the rollback.");
           }
@@ -242,10 +242,10 @@ async function main(argv: string[]): Promise<number> {
       case "worker": {
         const workflows = await loadWorkflows(required(values.workflows, "--workflows is required for worker"));
         for (const workflow of workflows) runtime.registerWorkflow(workflow);
-        const executionMetrics = new ContinuumMetrics();
+        const executionMetrics = new AionMetrics();
         runtime.addObserver(executionMetrics);
         const initiallyRecovered = await runtime.recover();
-        console.log(`continuum worker ${runtime.getWorkerId()} online; recovered ${initiallyRecovered.length} run(s)`);
+        console.log(`aion worker ${runtime.getWorkerId()} online; recovered ${initiallyRecovered.length} run(s)`);
         const metricsServer = metricsPort
           ? await startMetricsServer(runtime, journal, Number(metricsPort), executionMetrics)
           : undefined;
@@ -275,10 +275,10 @@ async function main(argv: string[]): Promise<number> {
         clearInterval(interval);
         const graceRaw = values["shutdown-grace"] ?? values.shutdownGrace;
         const graceMs = graceRaw ? Number(graceRaw) : 5_000;
-        console.log(`continuum worker draining in-flight work (grace ${graceMs}ms)...`);
+        console.log(`aion worker draining in-flight work (grace ${graceMs}ms)...`);
         await runtime.close({ graceMs });
         if (metricsServer) await new Promise<void>((resolveClose) => metricsServer.close(() => resolveClose()));
-        console.log("continuum worker stopped");
+        console.log("aion worker stopped");
         return 0;
       }
 
@@ -332,7 +332,7 @@ async function main(argv: string[]): Promise<number> {
   }
 }
 
-async function startMetricsServer(runtime: WorkflowRuntime<unknown>, journal: WorkflowJournal, port: number, executionMetrics?: ContinuumMetrics): Promise<Server> {
+async function startMetricsServer(runtime: WorkflowRuntime<unknown>, journal: WorkflowJournal, port: number, executionMetrics?: AionMetrics): Promise<Server> {
   const server = createServer((request, response) => {
     void (async () => {
       try {
@@ -353,15 +353,15 @@ async function startMetricsServer(runtime: WorkflowRuntime<unknown>, journal: Wo
           const statuses = new Map<string, number>();
           for (const run of runs) statuses.set(run.status, (statuses.get(run.status) ?? 0) + 1);
           const lines = [
-            "# HELP continuum_workflow_runs Workflow runs by terminal or active status.",
-            "# TYPE continuum_workflow_runs gauge",
-            ...[...statuses.entries()].map(([status, count]) => `continuum_workflow_runs{status="${status}"} ${count}`),
-            "# HELP continuum_worker_active_leases Active distributed worker leases visible in the journal.",
-            "# TYPE continuum_worker_active_leases gauge",
-            `continuum_worker_active_leases ${activeLeases.length}`,
-            "# HELP continuum_worker_info Static worker identity information.",
-            "# TYPE continuum_worker_info gauge",
-            `continuum_worker_info{worker_id="${runtime.getWorkerId().replaceAll("\\", "\\\\").replaceAll("\"", "\\\"")}"} 1`,
+            "# HELP aion_workflow_runs Workflow runs by terminal or active status.",
+            "# TYPE aion_workflow_runs gauge",
+            ...[...statuses.entries()].map(([status, count]) => `aion_workflow_runs{status="${status}"} ${count}`),
+            "# HELP aion_worker_active_leases Active distributed worker leases visible in the journal.",
+            "# TYPE aion_worker_active_leases gauge",
+            `aion_worker_active_leases ${activeLeases.length}`,
+            "# HELP aion_worker_info Static worker identity information.",
+            "# TYPE aion_worker_info gauge",
+            `aion_worker_info{worker_id="${runtime.getWorkerId().replaceAll("\\", "\\\\").replaceAll("\"", "\\\"")}"} 1`,
           ];
           response.writeHead(200, { "content-type": "text/plain; version=0.0.4" });
           response.end(`${executionMetrics ? executionMetrics.textFormat() : ""}${lines.join("\n")}\n`);
@@ -376,7 +376,7 @@ async function startMetricsServer(runtime: WorkflowRuntime<unknown>, journal: Wo
     })();
   });
   await new Promise<void>((resolveListen) => server.listen(port, "127.0.0.1", resolveListen));
-  console.log(`continuum worker metrics listening on http://127.0.0.1:${port}`);
+  console.log(`aion worker metrics listening on http://127.0.0.1:${port}`);
   return server;
 }
 
