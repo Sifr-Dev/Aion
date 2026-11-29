@@ -1,3 +1,5 @@
+**English** | [العربية](README.ar.md)
+
 # @aion/core
 
 Core durable execution primitives for Aion.

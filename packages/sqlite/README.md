@@ -1,3 +1,5 @@
+**English** | [العربية](README.ar.md)
+
 # @aion/sqlite
 
 SQLite journal adapter for Aion.

@@ -1,0 +1,41 @@
+[English](README.md) | **العربية**
+
+# @aion/sqlite
+
+محول سجل SQLite لـ Aion.
+
+```ts
+import { SqliteJournal } from "@aion/sqlite";
+import { WorkflowRuntime } from "@aion/core";
+
+const journal = new SqliteJournal("./aion.db");
+const runtime = new WorkflowRuntime({ journal, context: services });
+```
+
+تُخزَّن الأحداث في جدول `aion_events` بالإضافة فقط. تستخدم الإضافات المجمّعة معاملات فورية، وتتحقق SQLite من الحمولات كـ JSON. يفرض `aion_runs` تفرّد معرّفات التشغيل، وينفّذ `aion_leases` عقد lease/fencing نفسه الموجود في محول PostgreSQL.
+
+## ملكية lease وسلطة الساعة
+
+يُقيَّم انتهاء الـ lease مقابل ساعة SQLite نفسها (`unixepoch('subsec')`)، لا مقابل `Date.now()` في عملية العامل. لذلك لا يستطيع مضيف ساعته متقدمة سرقة lease حيّ، ولا يستطيع مضيف ساعته متأخرة الاحتفاظ بـ lease منتهٍ بعد مدته. يجري الحصول على الـ lease في معاملة `BEGIN IMMEDIATE` واحدة، فلا يمكن أن يتداخل قراءة-فحص-كتابة مع حصول اتصال آخر.
+
+## الخيارات
+
+```ts
+const journal = new SqliteJournal({
+  filename: "./aion.db",
+  // مللي ثانية لانتظار قفل الكتابة قبل الفشل بـ SQLITE_BUSY.
+  // الافتراضي في better-sqlite3 هو 5000ms؛ استخدم 0 للفشل السريع.
+  busyTimeoutMs: 5000,
+  // إعادة استخدام اتصال قائم. الاتصال الممرر لا يُغلق بـ journal.close()،
+  // على غرار خيار `pool` في PostgresJournal.
+  database: existingDatabase,
+});
+```
+
+تُرجع كتابات الفشل التراجع فقط عندما تكون المعاملة ما زالت مفتوحة، فيصل الخطأ الأصلي (مثل `SQLITE_FULL` عند امتلاء القرص، الذي تُرجع SQLite تراجعه تلقائيًا) إلى المستدعي بدلًا من استبداله بخطأ تراجع ثانوي.
+
+## الاختبارات
+
+يشغّل `npm test` كل شيء مقابل قواعد SQLite داخل العملية ولا يحتاج خدمات خارجية. بعض اختبارات التنازع تشغّل عملية ابن قصيرة العمر لحجز قفل الكتابة (`test/lock-holder.cjs`).
+
+يستخدم المحول `better-sqlite3`، وهو عميل SQLite مدمج ناضج. يناسب النشر المدمج والعروض وعقد الحوسبة الطرفية والاختبارات والخدمات وحيدة العقدة. أما نشر عدة عمال بتوسع أفقي فينبغي أن يستخدم `@aion/postgres`.
