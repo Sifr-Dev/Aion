@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="assets/negative-mark.svg" alt="Negative" width="64" height="64">
+</p>
+
+**English** | [العربية](README.ar.md)
+
 # Aion
 
 **Durable execution for multi-step TypeScript workflows that must survive crashes, retries and partial failure.**
