@@ -4,11 +4,12 @@
 
 [![TypeScript](https://img.shields.io/badge/TYPESCRIPT-3178c6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=1b1f27)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/NODE-22%20%7C%2026-5fa04e?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=1b1f27)](https://nodejs.org/)
-[![CI](https://github.com/Sifr-Dev/continuum/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/continuum/actions/workflows/ci.yml)
+[![CI](https://github.com/Sifr-Dev/Aion/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Aion/actions/workflows/ci.yml)
 
-> The GitHub repository is still `Sifr-Dev/continuum`; Aion is the product name.
-> The npm packages remain `@continuum/*` and the installed CLI remains
-> `continuum`. Both are unchanged so existing imports and scripts keep working.
+> The repository is `Sifr-Dev/Aion`. The workspace packages keep the
+> `@continuum/*` names and the CLI command is still `continuum`, because those
+> are package and script identifiers that did not change with the repository
+> rename.
 
 ## What it is
 
@@ -82,8 +83,8 @@ claim of parity with mature systems such as Temporal.
 Requires Node.js 22.5+ (CI covers Node 22 and 26) and npm.
 
 ```sh
-git clone https://github.com/Sifr-Dev/continuum.git
-cd continuum
+git clone https://github.com/Sifr-Dev/Aion.git
+cd Aion
 npm install
 npm test
 npm run build
@@ -201,4 +202,9 @@ a synthetic DAG. These are regression baselines, not universal ceilings.
 
 ## License
 
-No licence file is present in this repository, so no reuse licence is granted.
+**No licence is granted.** This repository has no `LICENSE` file and no other
+statement — metadata, badge, release note or package manifest — grants reuse
+rights. All rights are reserved by the copyright holder: copying, modifying,
+redistributing or sublicensing this code needs written permission. In
+particular, this project is not MIT-licensed even if a directory listing,
+scanner or aggregator shows it as such.
