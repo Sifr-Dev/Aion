@@ -91,7 +91,7 @@ final counters.
 ```text
 Aion crash reclamation demo
 run id: demo-d5b53270
-database: /home/sifr/.cache/aion-tmp/aion-crash-demo-2M3MUA/journal.db
+database: ~/.cache/aion-tmp/aion-crash-demo-2M3MUA/journal.db
 
 phase 1: worker pid 3988652 started
 payment effect applied; the worker is hanging before journaling the outcome
