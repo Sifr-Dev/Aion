@@ -1,36 +1,47 @@
 <div dir="rtl" align="right">
 
-<p align="center">
-  <img src="assets/negative-mark.svg" alt="Negative" width="64" height="64">
-</p>
-
 [English](README.md) | **العربية**
 
 # Aion
 
-**تنفيذ متين (durable execution) لسير عمل TypeScript متعدد الخطوات، يجب أن ينجو من الانهيار وإعادة المحاولة والفشل الجزئي.**
+[English](README.md) | **العربية**
 
 [![TypeScript](https://img.shields.io/badge/TYPESCRIPT-3178c6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=1b1f27)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/NODE-22%20%7C%2026-5fa04e?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=1b1f27)](https://nodejs.org/)
 [![CI](https://github.com/Sifr-Dev/Aion/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Aion/actions/workflows/ci.yml)
 
+تنفيذ متين لسير عمل TypeScript يجب أن يصمد أمام الانهيار وإعادة المحاولة والفشل
+الجزئي. تُكتب كل خطوة في سجل للإلحاق فقط قبل أن تُحتسب. بعد الانهيار يعيد عامل
+آخر تشغيل السجل، ويتخطى الخطوات المنتهية، ويعيد المقاطَعة بنفس مفتاح عدم التكرار،
+وينفذ التعويضات بترتيب عكسي.
+
+هو نموذج أولي بتصميم يشبه الإنتاج. وليس بديلًا لأنظمة ناضجة مثل Temporal.
+
+يتطلب Node 22.5 أو أحدث؛ تغطي CI الإصدارين 22 و26. التخزين: سجل في الذاكرة
+وسجل SQLite وسجل PostgreSQL.
+
 ## نظرة عامة
 
-Aion وقت تشغيل بلغة TypeScript لسير العمل الذي ينفّذ عدة تأثيرات خارجية ويجب ألا يفسد حالة العمل إذا مات أحد العمليات في منتصف الطريق. كل انتقال حالة لخطوة يُضاف إلى سجل دائم (journal) قبل اعتباره صحيحًا؛ ويمكن لعامل (worker) آخر إعادة تشغيل السجل، وتجاوز الخطوات المكتملة، وإعادة محاولة الخطوات المتقطعة بالمفتاح نفسه لعدم التكرار (idempotency key)، وتشغيل التعويضات (compensations) بترتيب عكسي للتبعيات. هو إطار عمل بنيوي شبيه بالإنتاج، وليس ادعاءً بمضاهاة أنظمة ناضجة مثل Temporal.
+Aion وقت تشغيل بلغة TypeScript لسير العمل الذي ينفّذ عدة تأثيرات خارجية ويجب ألا
+يفسد حالة العمل إذا مات أحد العمليات في منتصف الطريق. كل انتقال حالة لخطوة
+يُضاف إلى سجل دائم (journal) قبل اعتباره صحيحًا؛ ويمكن لعامل (worker) آخر إعادة
+تشغيل السجل، وتجاوز الخطوات المكتملة، وإعادة محاولة الخطوات المتقطعة بالمفتاح
+نفسه لعدم التكرار (idempotency key)، وتشغيل التعويضات (compensations) بترتيب
+عكسي للتبعيات.
 
 ## الإمكانات الحالية
 
-- **مخططات DAG مكتوبة الأنواع مع فروع متوازية وتخطيط حتمي.** الدليل: `packages/core/src/runtime.ts`، `packages/core/test/runtime.test.ts`، `packages/core/test/advanced-runtime.test.ts`.
-- **سجل بالإضافة فقط وحالة مشتقة من الإعادة**، بما في ذلك استرداد الخطوات المتقطعة بين `step.started` ونتيجتها. الدليل: `packages/core/src/projection.ts`، `packages/sqlite/test/sqlite-journal.test.ts` (`recovers an interrupted run from a reopened SQLite journal`).
-- **إعادة محاولة بتراجع ثابت/أسي مع تشتيت، ومهلات لكل خطوة، وإلغاء مع نشر إشارة الإجهاض، ومفاتيح عدم تكرار، وتعويض saga.** الدليل: `packages/core/src/backoff.ts`، `packages/core/test/runtime.test.ts`، `packages/core/test/coordination.test.ts`.
-- **إشارات ومؤقتات دائمة وخطوات شرطية وسير عمل فرعية وجداول cron بمعرّفات نوافذ حتمية.** الدليل: `packages/core/src/cron.ts`، `packages/core/test/coordination.test.ts`، `packages/core/test/cron.test.ts`.
-- **سجل PostgreSQL لعدة عمال، مع leases مدعومة بقاعدة البيانات وfencing tokens ترفض كتابات العمال المستبدَلين.** الدليل: `packages/postgres/src/postgres-journal.ts`، `packages/postgres/test/postgres-journal.test.ts`، `packages/postgres/test/lease-clock.test.ts`.
-- **سجل SQLite للنشر المدمج وحيد العقدة**، بما في ذلك سلامة العمليات المتقاطعة ورفض التشغيلات المكررة. الدليل: `packages/sqlite/src/sqlite-journal.ts`، `packages/sqlite/test/sqlite-journal.test.ts`، `packages/sqlite/test/integrity-chain.test.ts`.
-- **إثبات حقيقي لانهيار عملية:** يُقتل عامل بـ `SIGKILL` بعد تأثير خارجي وقبل تسجيل النتيجة؛ فتبنّى عملية مستقلة التشغيل ويوجد التأثير مرة واحدة بالضبط. الدليل: `packages/postgres/test/process-crash.test.ts`، `packages/postgres/test/crash-worker.ts`.
-- **تاريخ مقاوم للتلاعب عبر SHA-256** فوق أي سجل، مع تحقق يبلّغ عن الفهرس المكسور بدقة. الدليل: `packages/core/src/integrity.ts`، `packages/core/test/integrity.test.ts`، `packages/postgres/test/integrity-chain.test.ts`.
-- **لقطات (snapshots) للتشغيلات الطويلة:** حالة مُجسَّدة مع طيّ الذيل، مع الحفاظ على السجل بالإضافة فقط. الدليل: `packages/core/test/snapshot.test.ts`، `packages/sqlite/test/snapshot.test.ts`، `packages/postgres/test/snapshot.test.ts`.
-- **واجهة سطر أوامر للمشغّل** لأوامر `start` و`list` و`inspect` و`signal` و`cancel` و`query` و`export` و`recover` و`verify` و`leases` و`next` و`worker`، إضافة إلى جدولة النوافذ عبر العامل، ومقاييس Prometheus ونقاط فحص الصحة. الدليل: `packages/cli/src/cli.ts`، `packages/cli/test/cli.e2e.test.ts`، `packages/core/test/metrics.test.ts`.
-- **نموذج نظام طلبات قابل للتنفيذ** بدفع متقلب وتراجع ومهلة ومراجعة يدوية وأدلة تأثير خارجي. الدليل: `examples/order-system/`، `examples/order-system/test/services.test.ts`.
+- **مخططات DAG مكتوبة الأنواع مع فروع متوازية وتخطيط حتمي.**
+- **سجل بالإضافة فقط وحالة مشتقة من الإعادة**، بما في ذلك استرداد الخطوات المتقطعة بين `step.started` ونتيجتها.
+- **إعادة محاولة بتراجع ثابت/أسي مع تشتيت، ومهلات لكل خطوة، وإلغاء مع نشر إشارة الإجهاض، ومفاتيح عدم تكرار، وتعويض saga.**
+- **إشارات ومؤقتات دائمة وخطوات شرطية وسير عمل فرعية وجداول cron بمعرّفات نوافذ حتمية.**
+- **سجل PostgreSQL لعدة عمال، مع leases مدعومة بقاعدة البيانات وfencing tokens ترفض كتابات العمال المستبدَلين.**
+- **سجل SQLite للنشر المدمج وحيد العقدة**، بما في ذلك سلامة العمليات المتقاطعة ورفض التشغيلات المكررة.
+- **إثبات حقيقي لانهيار عملية:** يُقتل عامل بـ `SIGKILL` بعد تأثير خارجي وقبل تسجيل النتيجة؛ فتبنّى عملية مستقلة التشغيل ويوجد التأثير مرة واحدة بالضبط.
+- **تاريخ مقاوم للتلاعب عبر SHA-256** فوق أي سجل، مع تحقق يبلّغ عن الفهرس المكسور بدقة.
+- **لقطات (snapshots) للتشغيلات الطويلة:** حالة مُجسَّدة مع طيّ الذيل، مع الحفاظ على السجل بالإضافة فقط.
+- **واجهة سطر أوامر للمشغّل** لأوامر `start` و`list` و`inspect` و`signal` و`cancel` و`query` و`export` و`recover` و`verify` و`leases` و`next` و`worker`، إضافة إلى جدولة النوافذ عبر العامل، ومقاييس Prometheus ونقاط فحص الصحة.
+- **نموذج نظام طلبات قابل للتنفيذ** بدفع متقلب وتراجع ومهلة ومراجعة يدوية وأدلة تأثير خارجي.
 
 ## التثبيت
 
@@ -51,9 +62,6 @@ npm ci
 ## البدء السريع
 
 ```sh
-git clone https://github.com/Sifr-Dev/Aion.git
-cd Aion
-npm install
 npm test
 npm run build
 npm run demo        # http://localhost:4173
@@ -294,8 +302,6 @@ docs/               المعمارية والعمليات ومنهجية الق�
 
 ## الاختبارات والتحقق
 
-نُفِّذت الأوامر التالية في 2026-11-29 على Linux x86-64 (Ryzen 7 7435HS، 16 خيطًا، 15 GiB RAM)، Node 26.13.1، npm 12.2.3، PostgreSQL 18.7:
-
 ```sh
 npm ci
 npm run typecheck
@@ -303,7 +309,11 @@ AION_POSTGRES_TEST_URL=postgres://sifr@127.0.0.1:55432/aion npm test
 npm run build
 ```
 
-النتائج المرصودة: `npm run typecheck` ينتهي بالرمز 0؛ `npm test` يشغّل **179 اختبارًا، 179 ناجحًا، 0 فاشل، 0 متخطى** عبر ست مساحات عمل (bench 1، CLI 31، core 101، PostgreSQL 18، SQLite 25، عرض نظام الطلبات 3)؛ `npm run build` ينتهي بالرمز 0. مجموعات PostgreSQL التي تتخطى بدون قاعدة بيانات عملت جميعها هنا. أما القياسات فراجع [منهجية القياس](docs/ar/benchmarks.md).
+`npm run typecheck` ينتهي بالرمز 0؛ `npm test` يشغّل **179 اختبارًا، 179 ناجحًا،
+0 فاشل، 0 متخطى** عبر ست مساحات عمل (bench 1، CLI 31، core 101، PostgreSQL 18،
+SQLite 25، عرض نظام الطلبات 3)؛ `npm run build` ينتهي بالرمز 0. مجموعات
+PostgreSQL التي تتخطى بدون قاعدة بيانات عملت جميعها هنا. أما القياسات فراجع
+[منهجية القياس](docs/ar/benchmarks.md).
 
 ## استكشاف الأخطاء وإصلاحها
 
@@ -349,7 +359,7 @@ AION_POSTGRES_TEST_URL=postgres://postgres:aion@localhost:5432/aion npm test
 - لوحة العمليات تطبيق عرض، وليست واجهة منتج متعدد المستأجرين.
 - لا توجد بعد اختبارات تحمّل طويلة أو مصفوفة حقن أخطاء أو قياس ضغط خلفي.
 
-## خارطة الطريق (غير منفّذة)
+## ما لا يفعله
 
 - `LISTEN/NOTIFY` أو إيقاظ فك الترميز المنطقي لجدولة موزعة منخفضة التأخير.
 - تقليم/ضغط اللقطات مع إعادة تثبيت السلسلة.
@@ -379,6 +389,6 @@ AION_POSTGRES_TEST_URL=postgres://postgres:aion@localhost:5432/aion npm test
 
 ---
 
-المؤلف: Mohamed Salahi
+المؤلف: Mohamed Salahy
 
 </div>
