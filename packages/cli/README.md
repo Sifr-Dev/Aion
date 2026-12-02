@@ -39,3 +39,7 @@ aion worker \
 The worker exposes `/health`, `/metrics` (Prometheus text format), and `/runs` on localhost when `--metrics-port` is set.
 
 Workflow modules must export `workflows`, a workflow array, or a default workflow definition.
+
+## License
+
+MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).

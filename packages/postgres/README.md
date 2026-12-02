@@ -23,9 +23,9 @@ await runtime.recover();
 
 The adapter manages three tables:
 
-- `aion_events` — immutable JSONB event journal
-- `aion_runs` — transactional run-ID uniqueness
-- `aion_leases` — worker ownership and fencing tokens
+- `aion_events`: immutable JSONB event journal
+- `aion_runs`: transactional run-ID uniqueness
+- `aion_leases`: worker ownership and fencing tokens
 
 Migrations are idempotent and protected by a PostgreSQL advisory lock.
 
@@ -54,3 +54,7 @@ Run it against a database dedicated to the suite. Tests share one schema and ass
 aion worker --workflows ./dist/workflows.js --postgres "$DATABASE_URL" --metrics-port 9090
 aion leases --postgres "$DATABASE_URL"
 ```
+
+## License
+
+MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).

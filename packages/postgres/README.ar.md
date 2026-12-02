@@ -25,9 +25,9 @@ await runtime.recover();
 
 يدير المحول ثلاثة جداول:
 
-- `aion_events` — سجل أحداث JSONB غير قابل للتغيير
-- `aion_runs` — تفرّد معرّف التشغيل داخل معاملة
-- `aion_leases` — ملكية العامل وfencing tokens
+- `aion_events`: سجل أحداث JSONB غير قابل للتغيير
+- `aion_runs`: تفرّد معرّف التشغيل داخل معاملة
+- `aion_leases`: ملكية العامل وfencing tokens
 
 الترحيلات متكررة آمنة ومحمية بقفل PostgreSQL استشاري.
 
@@ -54,5 +54,9 @@ AION_POSTGRES_TEST_URL=postgres://postgres:aion@localhost:5432/aion \
 aion worker --workflows ./dist/workflows.js --postgres "$DATABASE_URL" --metrics-port 9090
 aion leases --postgres "$DATABASE_URL"
 ```
+
+## الترخيص
+
+MIT. حقوق النشر (c) 2026 Mohamed Salahy. راجع [LICENSE](LICENSE).
 
 </div>

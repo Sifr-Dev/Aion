@@ -1,14 +1,16 @@
-**English** | [العربية](ar/operations.md)
-
 # Operating Aion workflows
 
-This document explains how to run, inspect, recover, and reason about production workflow executions.
+This document covers deployment shapes, inspection, recovery and the limits an
+operator needs to know. Architecture and guarantees are in
+`docs/architecture.md`; test evidence is in `docs/verification.md`.
 
 ## Deployment shapes
 
 ### Embedded single service
 
-Use `SqliteJournal` and construct `WorkflowRuntime` inside the service that owns the workflow. This is the simplest deployment shape and the one used by the order-system demo.
+Use `SqliteJournal` and construct `WorkflowRuntime` inside the service that owns
+the workflow. This is the simplest shape and the one used by the order-system
+demo.
 
 ```ts
 const runtime = new WorkflowRuntime({
@@ -20,7 +22,9 @@ runtime.registerWorkflow(checkoutWorkflow);
 await runtime.recover();
 ```
 
-Use this shape when one process owns execution and SQLite is sufficient.
+Use this shape when one process owns execution and SQLite is sufficient. One
+node, one file, one writer at a time. SQLite WAL mode still allows concurrent
+readers.
 
 ### Deferred enqueue plus worker
 
@@ -33,7 +37,7 @@ await runtime.startWorkflow(checkoutWorkflow, input, {
 });
 ```
 
-Worker processes adopt deferred, scheduled, or interrupted runs:
+Worker processes adopt deferred, scheduled or interrupted runs:
 
 ```bash
 aion worker \
@@ -51,41 +55,52 @@ aion worker \
   --metrics-port 9090
 ```
 
-Each run has one lease owner at a time. Workers renew their leases continuously, expired leases are recoverable by another worker, and execution writes carry fencing tokens. A superseded/zombie worker cannot write an outcome after another worker takes ownership.
+Each run has one lease owner at a time. Workers renew leases continuously,
+expired leases are recoverable by another worker, and execution writes carry
+fencing tokens. A superseded worker cannot write an outcome after another worker
+takes ownership.
 
-The worker currently polls recovery approximately once per second, so worst-case adoption latency is lease TTL plus one polling interval.
+The worker polls recovery approximately once per second, so worst-case adoption
+latency is the lease TTL plus one polling interval. `runtime.close` releases
+leases immediately for a planned shutdown.
 
 ### Worker observability
 
 With `--metrics-port 9090`, the worker exposes localhost endpoints:
 
-- `GET /health` — worker identity and liveness
-- `GET /metrics` — Prometheus text metrics: run counts by status, active leases, worker identity, plus per-step execution counters (`aion_step_executions_total` by workflow/step/outcome), step duration histograms (`aion_step_duration_ms`), and terminal run counters (`aion_runs_completed_total`) accumulated by the worker's built-in `AionMetrics` observer. Alert on `outcome="failed"` rates, interrupted-step spikes (deploys or crashes), and p99 duration regressions per step.
-- `GET /runs` — JSON run summaries
+- `GET /health`: worker identity and liveness;
+- `GET /metrics`: Prometheus text metrics;
+- `GET /runs`: JSON run summaries.
 
-Use `aion leases` to inspect active ownership and fencing tokens:
+Metrics include run counts by status, active leases, worker identity, per-step
+execution counters (`aion_step_executions_total` by workflow, step and outcome),
+step duration histograms (`aion_step_duration_ms`) and terminal run counters
+(`aion_runs_completed_total`). Alert on failed outcome rates, interruptions
+after a deploy or crash, and duration regressions per step.
+
+Use `aion leases` to inspect ownership and fencing tokens:
 
 ```bash
 aion leases --postgres "$DATABASE_URL"
 ```
 
-## Operator playbook
+## Operator procedures
 
-### Inspect active and terminal runs
+### Inspect runs
 
 ```bash
 aion list --db ./data/aion.db
 ```
 
-Important statuses:
+Statuses and their meaning:
 
-- `running` — forward execution is active or waiting for retry
-- `compensating` — rollback is active
-- `succeeded` — all steps completed
-- `failed` — failed before compensable output existed
-- `compensated` — failed, then rollback completed
-- `cancelled` — operator cancellation completed
-- `compensation_failed` — rollback needs engineering attention
+- `running`: forward execution is active or waiting for a retry or timer;
+- `compensating`: rollback is active;
+- `succeeded`: every required step completed;
+- `failed`: execution failed before any compensable output existed;
+- `compensated`: failure rollback completed;
+- `cancelled`: operator cancellation completed;
+- `compensation_failed`: rollback needs engineering attention.
 
 ### Inspect one run
 
@@ -96,9 +111,9 @@ aion inspect checkout:ord_123 --db ./data/aion.db --events
 
 Look for:
 
-- repeated attempts on the same step,
-- `nextAttemptAt` in failure events,
-- missing compensation on side-effecting steps,
+- repeated attempts on the same step;
+- `nextAttemptAt` in failure events;
+- side-effecting steps with no compensation;
 - interrupted steps after deploys or crashes.
 
 ### Cancel a run
@@ -110,7 +125,9 @@ aion cancel checkout:ord_123 \
   --reason "customer requested cancellation"
 ```
 
-Cancellation is cooperative. Well-written steps should either finish quickly or abort when `signal` fires.
+Cancellation is cooperative. Steps should finish quickly or abort when the
+signal fires. An interrupted step under cancellation does not retry; completed
+compensable steps are rolled back.
 
 ### Send a durable signal
 
@@ -122,11 +139,17 @@ aion signal checkout:ord_123 order.review \
   --payload '{"approved":true,"reviewer":"ops@example.com"}'
 ```
 
-A signal is durable before the workflow reacts to it. Re-sending the same signal replaces the latest projected payload for that signal name but preserves every event in the audit journal.
+A signal is durable before the workflow reacts to it. Re-sending the same signal
+replaces the latest projected payload for that name but preserves every event in
+the journal.
 
-### Scheduled workflows
+### Run schedules
 
-Workflows may declare fixed-interval (`intervalMs`) or cron (`cron`, standard 5-field, UTC) schedules in code. Workers create deterministic window run IDs, so multiple workers can race safely and transactional uniqueness prevents duplicates. Use bounded `catchupWindows` when a deployment should backfill recent missed windows after downtime.
+Workflows may declare fixed-interval (`intervalMs`) or cron (`cron`, five-field,
+UTC) schedules in code. Workers create deterministic window run IDs, so multiple
+workers can race safely and transactional uniqueness prevents duplicates. Use
+bounded `catchupWindows` when a deployment should backfill recent missed windows
+after downtime.
 
 ### Export an audit trail
 
@@ -134,7 +157,17 @@ Workflows may declare fixed-interval (`intervalMs`) or cron (`cron`, standard 5-
 aion export --db ./data/aion.db --out aion-events.json
 ```
 
-The export is suitable for incident analysis, compliance review, or replay tooling.
+The export contains the journal events and is suitable for incident analysis,
+compliance review or replay tooling.
+
+### Verify history
+
+```bash
+aion verify --db ./data/aion.db
+```
+
+When the journal is wrapped in `IntegrityJournal`, verification reports the
+exact broken index and detects a truncated tail through the durable head.
 
 ## Failure interpretation
 
@@ -142,48 +175,51 @@ The export is suitable for incident analysis, compliance review, or replay tooli
 
 Symptoms:
 
-- repeated `step.started` / `step.failed` pairs,
-- increasing `attempt`,
-- run remains `running`.
+- repeated `step.started` and `step.failed` pairs;
+- increasing `attempt`;
+- the run remains `running`.
 
-Expected behavior: retry eventually succeeds or exhausts policy.
+The step retries until it succeeds or exhausts its policy. A timeout only proves
+that this worker stopped waiting, not that the downstream effect did not happen.
 
 ### Deploys and graceful shutdown
 
-`runtime.close({ graceMs })` is a bounded drain: in-flight steps get `graceMs` (default 5s) to finish and journal their outcomes, then remaining work is aborted, run leases are released — so replacement workers adopt immediately instead of waiting out the lease TTL — and the journal closes. Steps that ignore cancellation are abandoned after a bounded window; fencing turns their late writes into rejected no-ops, so a stuck step cannot hang a deploy or corrupt the journal. A closing runtime rejects new runs.
+`runtime.close({ graceMs })` is a bounded drain. In-flight steps get `graceMs`
+(default 5 seconds) to finish and journal their outcomes. Remaining work is
+aborted, run leases are released so replacement workers adopt immediately, and
+the journal closes. Steps that ignore cancellation are abandoned after a bounded
+window; fencing turns their late writes into rejected no-ops. A closing runtime
+rejects new runs.
 
-The CLI worker wires this to process signals: `SIGTERM`/`SIGINT` starts the drain, tunable with `--shutdown-grace ms`. Set the orchestrator's termination grace (e.g. Kubernetes `terminationGracePeriodSeconds`) above `--shutdown-grace` plus a few seconds of slack.
+The CLI worker wires this to process signals: `SIGTERM` and `SIGINT` start the
+drain, tunable with `--shutdown-grace ms`. Set the orchestrator termination grace
+above `--shutdown-grace` plus a few seconds of slack.
 
 ### Worker crash
 
-Symptoms before recovery:
-
-- a `step.started` event with no outcome.
-
-After recovery:
-
-- `step.interrupted`,
-- another attempt if retry budget remains.
-
-The second attempt uses the same idempotency key. Downstream systems must deduplicate by that key.
+Before recovery, the journal has a `step.started` event with no outcome. After
+recovery it has `step.interrupted` and another attempt if the definition is
+registered. The second attempt uses the same idempotency key, so downstream
+systems must deduplicate by that key.
 
 ### Terminal forward failure with rollback
 
 Symptoms:
 
-- a step becomes `failed`,
-- later pending steps become `skipped`,
-- compensation events appear in reverse graph order,
-- terminal status becomes `compensated`.
+- a step becomes `failed`;
+- later pending steps become `skipped`;
+- compensation events appear in reverse graph order;
+- the terminal status becomes `compensated`.
 
 ### Compensation failure
 
 Symptoms:
 
-- `compensation.step_failed` retries,
+- `compensation.step_failed` retries;
 - eventually `run.compensation_failed`.
 
-This state should page a human. The system is explicitly telling you that forward execution failed and rollback could not be proven complete.
+This state needs a human. The system is telling you that forward execution
+failed and rollback could not be proven complete.
 
 ## Idempotency requirements
 
@@ -194,61 +230,58 @@ execute: ({ input, context, idempotencyKey }) =>
   context.payments.charge(idempotencyKey!, input)
 ```
 
-Recommended key behavior in downstream services:
+Recommended downstream behaviour:
 
-- If a completed effect exists for the key, return the original result.
-- If the key is new, perform the effect once and store the result with the key.
-- If a crash leaves ambiguity, prefer safe manual reconciliation over blind duplication.
+- if a completed effect exists for the key, return the original result;
+- if the key is new, perform the effect once and store the result with the key;
+- if a crash leaves ambiguity, prefer manual reconciliation over blind
+  duplication.
 
-Never put the attempt number in the key. Retries must collapse to the same logical effect.
+Never put the attempt number in the key. Retries must collapse to the same
+logical effect.
 
 ## Retry policy guidance
 
 | Failure type | Recommended policy |
 | --- | --- |
-| Network blip | exponential backoff, 3–5 attempts, jitter |
-| Rate limit | larger initial delay, honor downstream retry-after when available |
+| Network blip | exponential backoff, 3 to 5 attempts, jitter |
+| Rate limit | larger initial delay, honour downstream retry-after when available |
 | Invalid input | 1 attempt; retrying cannot help |
 | Scarce resource conflict | exponential backoff with jitter |
-| Compensation | more attempts and a lower maximum delay than normal business work |
+| Compensation | more attempts and a lower maximum delay than normal work |
 
 ## Timeout guidance
 
-Choose a timeout slightly above the downstream system's expected p99 latency. Passing `signal` into HTTP clients, database drivers, subprocesses, and cloud SDKs is strongly recommended.
+Choose a timeout slightly above the downstream system's expected p99 latency.
+Pass `signal` into HTTP clients, database drivers, subprocesses and cloud SDKs.
 
-A timeout does not prove the downstream effect did not happen. It only proves this worker stopped waiting. The idempotency key is what makes the retry safe.
-
-## Operational metrics to add
-
-The runtime observer interface supports metrics exporters. Useful production metrics include:
-
-- runs started/completed/failed/cancelled by workflow and status,
-- step attempts by step name and outcome,
-- retry count distribution,
-- compensation started/completed/failed,
-- recovery adoption count,
-- journal append latency,
-- run duration histogram.
+A timeout does not prove the downstream effect did not happen. It only proves
+this worker stopped waiting. The idempotency key is what makes the retry safe.
 
 ## Capacity and backpressure
 
-Two independent bounds govern worker execution:
+Two independent bounds govern execution:
 
-- `concurrency` (default 4) caps forward steps executing concurrently within a single run;
-- `maxConcurrentSteps` (default 100, `--max-concurrent-steps` on the CLI worker) caps step executions across ALL runs on the worker.
+- `concurrency` (default 4) caps forward steps executing concurrently within one
+  run;
+- `maxConcurrentSteps` (default 100, `--max-concurrent-steps` on the CLI worker)
+  caps step executions across all runs on one worker.
 
-The global cap is the backpressure bound that matters operationally: when a node dies and its hundreds of leased runs are adopted by survivors, each survivor never executes more than its configured budget, so mass adoption cannot exhaust a replacement worker. Saturated runs wait for capacity rather than failing — capacity starvation is transient backpressure, not a scheduling deadlock. Size the budget against your steps' resource cost (memory per execution, downstream connection pools) and scale horizontally by adding workers.
+The global cap is the operational backpressure bound. When a node dies and its
+leased runs are adopted by survivors, each survivor never executes more than its
+configured budget, so mass adoption cannot exhaust a replacement worker.
+Saturated runs wait for capacity rather than failing. Size the budget against
+the resource cost of your steps and scale horizontally by adding workers.
 
-## Production hardening checklist
+## Production readiness
 
-Before using Aion for real customer-impacting workflows:
+The properties to establish before customer traffic are concrete. Every external
+integration needs a stable idempotency key and a downstream deduplication rule.
+Every reversible effect needs an idempotent compensation. IO clients should
+accept the abort signal. Recovery should be exercised with a process kill, not
+only with a thrown exception. `compensation_failed` should page a human. The
+store needs backup, retention and failover appropriate to the business.
 
-- use idempotency keys in every external integration,
-- write compensations for reversible effects,
-- make compensation idempotent,
-- pass abort signals into IO clients,
-- test process-kill recovery, not only thrown exceptions,
-- monitor `compensation_failed` as a pageable state,
-- keep workflow inputs small and JSON-serializable,
-- register the exact workflow versions needed for in-flight recovery,
-- decide how long journals are retained and how they are archived.
+Aion does not supply those deployment properties. It supplies the journal,
+replay and fencing that make them possible. `docs/limits.md` lists what the
+library cannot guarantee.

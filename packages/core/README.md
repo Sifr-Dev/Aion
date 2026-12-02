@@ -6,12 +6,12 @@ Core durable execution primitives for Aion.
 
 ## Exports
 
-- `defineStep` — declare one typed workflow step
-- `defineWorkflow` — declare a versioned DAG of steps
-- `defineTimerStep` — declare a durable delay step
-- `defineSignalStep` — declare a durable signal wait step
-- `WorkflowRuntime` — schedule, execute, signal, cancel, recover, inspect, and schedule runs
-- `MemoryJournal` — ephemeral journal for tests
+- `defineStep`: declare one typed workflow step
+- `defineWorkflow`: declare a versioned DAG of steps
+- `defineTimerStep`: declare a durable delay step
+- `defineSignalStep`: declare a durable signal wait step
+- `WorkflowRuntime`: schedule, execute, signal, cancel, recover, inspect, and schedule runs
+- `MemoryJournal`: ephemeral journal for tests
 - projection, validation, retry, lease, and error helpers
 
 ## Minimal example
@@ -46,3 +46,7 @@ console.log(await handle.result);
 - `schedule` creates duplicate-safe fixed-interval runs across distributed workers
 
 Use `@aion/sqlite` for embedded durable storage or `@aion/postgres` for distributed workers.
+
+## License
+
+MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
