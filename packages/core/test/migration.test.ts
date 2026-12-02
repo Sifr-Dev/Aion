@@ -54,7 +54,7 @@ test("migration is refused when a live step is missing from the new definition",
 
   const writer = new WorkflowRuntime({ journal, context: {}, random: () => 0.5 });
   writer.registerWorkflow(workflowV1);
-  const runId = await writer.startWorkflow(workflowV1, {});
+  await writer.startWorkflow(workflowV1, {});
   await writer.close({ graceMs: 0 });
 
   // v2 drops the still-pending "ship" step: migration must be refused.
@@ -96,7 +96,7 @@ test("migration is refused without explicit migratesFrom opt-in", async () => {
 
 test("a completed step may be removed in the migrating version", async () => {
   const journal = new MemoryJournal();
-  // v1: audit completes, then charge hangs. v2 drops "audit" — legal, because
+  // v1: audit completes, then charge hangs. v2 drops "audit", legal, because
   // audit is already terminal in the journaled plan.
   const auditV1 = defineStep<{}, string>({ name: "audit", sideEffect: false, execute: () => "audited" });
   const chargeV1 = defineStep<{}, string>({ name: "charge", needs: ["audit"], execute: () => new Promise(() => {}) });
@@ -141,6 +141,7 @@ test("migration refuses to discard a completed side effect's compensation", asyn
   const pendingV2 = defineStep<{}, string>({ name: "pending", execute: () => "done" });
   const workflowV2 = defineWorkflow<{}, [typeof pendingV2]>({ name: "rollback-migration", version: 2, steps: [pendingV2], migratesFrom: [1] });
   const worker = new WorkflowRuntime({ journal, context: {}, random: () => 0.5 });
+  worker.registerWorkflow(workflowV2);
   assert.deepEqual(await worker.recover(), [], "a missing rollback handler must block migration");
   assert.equal((await worker.getRun(runId))?.version, 1);
   await worker.close();
@@ -158,6 +159,7 @@ test("migration refuses steps that were not in the journaled plan", async () => 
   const notifyV2 = defineStep<{}, string>({ name: "notify", needs: ["charge"], execute: () => "notified" });
   const workflowV2 = defineWorkflow<{}, [typeof chargeV2, typeof notifyV2]>({ name: "additive-migration", version: 2, steps: [chargeV2, notifyV2], migratesFrom: [1] });
   const worker = new WorkflowRuntime({ journal, context: {}, random: () => 0.5 });
+  worker.registerWorkflow(workflowV2);
   assert.deepEqual(await worker.recover(), [], "an added step must not be silently omitted from a successful run");
   assert.equal((await worker.getRun(runId))?.version, 1);
   await worker.close();

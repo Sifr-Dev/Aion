@@ -4,10 +4,10 @@ import { PostgresJournal } from "../src/index.js";
 
 // Helper process for process-crash.test.ts.
 // Modes:
-//   start — starts the workflow and simulates a crash-vulnerable worker:
+//   start, starts the workflow and simulates a crash-vulnerable worker:
 //           the first execution of the side-effect step hangs after applying
 //           the external effect but before the outcome can be journaled.
-//   adopt — recovers orphaned runs and finishes them, printing the final
+//   adopt, recovers orphaned runs and finishes them, printing the final
 //           run status as JSON on stdout.
 
 const connectionString = process.env.AION_POSTGRES_TEST_URL;

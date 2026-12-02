@@ -15,7 +15,7 @@ const tsxBin = join(testDir, "../../../node_modules/.bin/tsx");
 
 /**
  * The chain is global to a database, and other test files append raw
- * (unstamped) events to the shared test database — which would look like
+ * (unstamped) events to the shared test database, which would look like
  * "history rewritten outside the chain". These tests therefore run in their own
  * schema, on a private search_path, so the chain they exercise is their own.
  */

@@ -211,7 +211,7 @@ async function main(argv: string[]): Promise<number> {
           } else {
             console.log(`Cancellation requested for ${runId}; status is still ${state?.status ?? "unknown"}.`);
             if (phase) {
-              console.log(`  phase: ${phase.phase} — ${phase.detail}`);
+              console.log(`  phase: ${phase.phase}, ${phase.detail}`);
               if (phase.signal) console.log(`  unblock separately: aion signal ${runId} ${phase.signal} --payload '{"approved":false}'`);
             }
             console.log("  A worker holding this workflow definition must adopt the run to finish the rollback.");

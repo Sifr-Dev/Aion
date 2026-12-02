@@ -1,6 +1,7 @@
 {
   "name": "@aion/cli",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Operations CLI for Aion durable workflows",
   "type": "module",
   "bin": {

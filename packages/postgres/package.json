@@ -1,6 +1,7 @@
 {
   "name": "@aion/postgres",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "PostgreSQL journal adapter for distributed Aion workers",
   "type": "module",
   "main": "./dist/index.js",

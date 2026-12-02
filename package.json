@@ -1,6 +1,7 @@
 {
   "name": "aion",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Aion: TypeScript durable execution framework for resilient application workflows",
   "type": "module",
@@ -13,10 +14,14 @@
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run build --workspace @aion/core && npm run build --workspace @aion/sqlite && npm run build --workspace @aion/postgres && npm run typecheck --workspaces --if-present",
     "demo": "npm run dev --workspace @aion/order-system-demo",
-    "bench": "npm run bench --workspace @aion/bench"
+    "bench": "npm run bench --workspace @aion/bench",
+    "crash:demo": "tsx scripts/crash-demo.ts",
+    "quickstart": "tsx examples/quick-start.ts",
+    "lint": "oxlint --deny-warnings packages examples scripts"
   },
   "devDependencies": {
     "@types/node": "^26.6.10",
+    "oxlint": "^1.96.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
@@ -24,7 +29,7 @@
     "node": ">=22.5.0"
   },
   "allowScripts": {
-    "better-sqlite3@11.10.0": true,
+    "better-sqlite3@13.2.0": true,
     "esbuild@0.28.2": true
   }
 }

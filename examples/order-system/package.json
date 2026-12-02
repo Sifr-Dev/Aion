@@ -1,6 +1,7 @@
 {
   "name": "@aion/order-system-demo",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Interactive order-system demo for Aion",
   "type": "module",

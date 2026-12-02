@@ -111,7 +111,7 @@ export class WorkflowRuntime<Context = unknown> {
     return definition;
   }
 
-  async startWorkflow<Input, Outputs, Result = unknown>(
+  async startWorkflow<Input, _Outputs, _Result = unknown>(
     definition: AnyWorkflowDefinition,
     input: Input,
     options: StartRunOptions = {},
@@ -460,7 +460,7 @@ export class WorkflowRuntime<Context = unknown> {
 
   /**
    * Shuts the worker down. In-flight steps *and in-flight compensations* first
-   * get `graceMs` to finish and journal their outcomes — a deploy should not
+   * get `graceMs` to finish and journal their outcomes, a deploy should not
    * turn healthy work, or a half-applied rollback, into crash recovery. Once
    * drained (or the grace period expires), remaining tasks are aborted, run
    * leases are released so other workers can adopt immediately instead of

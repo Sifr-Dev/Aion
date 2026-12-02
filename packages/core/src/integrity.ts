@@ -23,13 +23,13 @@ import type {
  * ## Where the chain state lives
  *
  * The link itself is persisted inside the event payload, so it survives
- * process restarts and travels with exports. The chain *head* — how many links
- * have been committed and the hash of the last one — is what makes tail
+ * process restarts and travels with exports. The chain *head*, how many links
+ * have been committed and the hash of the last one, is what makes tail
  * deletion detectable, because any prefix of a valid chain is itself a valid
  * chain. When the underlying journal implements `transaction()`, the decorator
  * reads the persisted head, appends the stamped events, and advances the head
  * inside a single database transaction, serialized by the database against
- * every other writer — including writers in *other processes*. Two processes
+ * every other writer, including writers in *other processes*. Two processes
  * sharing one SQLite file or one Postgres database therefore extend one chain
  * instead of forking it.
  *
@@ -46,7 +46,7 @@ import type {
  *
  *   - it proves a history is internally consistent and that no event was
  *     edited, reordered, removed from the middle, or removed from the end
- *     after the fact — as long as the durable head survives;
+ *     after the fact, as long as the durable head survives;
  *   - it does **not** prove who wrote an event, and it does **not** stop
  *     someone with write access from recomputing the entire chain (and head)
  *     from scratch with the same public algorithm. Anyone who can rewrite the
@@ -414,8 +414,8 @@ export interface VerifyEventChainOptions {
  * Verify a hash chain over a sequence of events. Events are processed in
  * chain-index order so callers may pass them in any order.
  *
- * Passing the durable `head` is what makes truncation — and, specifically,
- * deletion of the newest events — detectable.
+ * Passing the durable `head` is what makes truncation, and, specifically,
+ * deletion of the newest events, detectable.
  */
 export function verifyEventChain(
   events: readonly AionEvent[],
