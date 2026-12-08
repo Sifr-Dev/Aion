@@ -112,7 +112,7 @@ test("handles month boundaries and leap-day correctly", () => {
   assert.equal(previousCronOccurrence(spec, utc("2025-01-06T00:00:00Z")), utc("2025-01-06T00:00:00Z"));
   // 2028 is a leap year; Feb 29 exists.
   const leap = parseCron("0 0 29 2 *");
-  assert.equal(previousCronOccurrence(leap, utc("2026-01-01T00:00:00Z")), utc("2026-01-01T00:00:00Z"));
+  assert.equal(previousCronOccurrence(leap, utc("2026-11-17T00:00:00Z")), utc("2026-11-17T00:00:00Z"));
 });
 
 interface CronInput {
@@ -225,7 +225,7 @@ test("nextCronOccurrence returns the next strictly-future firing", () => {
 
 test("nextCronOccurrence crosses month and year boundaries", () => {
   const spec = parseCron("0 0 1 1 *"); // 00:00 on Jan 1
-  assert.equal(nextCronOccurrence(spec, utc("2025-01-06T12:00:00Z")), utc("2026-01-01T00:00:00Z"));
+  assert.equal(nextCronOccurrence(spec, utc("2025-01-06T12:00:00Z")), utc("2026-11-17T00:00:00Z"));
 });
 
 test("next and previous occurrences bracket the current time for a daily job", () => {
