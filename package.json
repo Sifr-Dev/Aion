@@ -20,8 +20,8 @@
     "lint": "oxlint --deny-warnings packages examples scripts"
   },
   "devDependencies": {
-    "@types/node": "26.6.5",
-    "oxlint": "1.89.0",
+    "@types/node": "^26.6.5",
+    "oxlint": "^1.89.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
