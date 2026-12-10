@@ -63,56 +63,56 @@ test("treats day-of-week 7 as Sunday", () => {
 
 test("previous occurrence of a daily expression is the prior day at 00:00 UTC", () => {
   const spec = parseCron("0 0 * * *");
-  const now = utc("2025-01-06T12:34:56Z");
-  assert.equal(previousCronOccurrence(spec, now), utc("2025-01-06T00:00:00Z"));
+  const now = utc("2026-11-26T12:34:56Z");
+  assert.equal(previousCronOccurrence(spec, now), utc("2026-11-26T00:00:00Z"));
 });
 
 test("inclusive=false skips the current minute", () => {
   const spec = parseCron("* * * * *");
-  const now = utc("2025-01-06T12:34:30Z");
-  assert.equal(previousCronOccurrence(spec, now, true), utc("2025-01-06T12:34:00Z"));
-  assert.equal(previousCronOccurrence(spec, now, false), utc("2025-01-06T12:33:00Z"));
+  const now = utc("2026-11-26T12:34:30Z");
+  assert.equal(previousCronOccurrence(spec, now, true), utc("2026-11-26T12:34:00Z"));
+  assert.equal(previousCronOccurrence(spec, now, false), utc("2026-11-26T12:33:00Z"));
 });
 
 test("hourly expression lands on the top of the previous hour", () => {
   const spec = parseCron("0 * * * *");
-  const now = utc("2025-01-06T12:34:00Z");
-  assert.equal(previousCronOccurrence(spec, now), utc("2025-01-06T12:00:00Z"));
+  const now = utc("2026-11-26T12:34:00Z");
+  assert.equal(previousCronOccurrence(spec, now), utc("2026-11-26T12:00:00Z"));
 });
 
 test("weekday-only expression skips weekends", () => {
-  // 2025-01-06 is a Saturday; the most recent weekday firing is Friday 09:00.
+  // 2026-11-28 is a Saturday; the most recent weekday firing is Friday 09:00.
   const spec = parseCron("0 9 * * 1-5");
-  const now = utc("2025-01-06T10:00:00Z");
-  assert.equal(previousCronOccurrence(spec, now), utc("2025-01-06T09:00:00Z"));
+  const now = utc("2026-11-28T10:00:00Z");
+  assert.equal(previousCronOccurrence(spec, now), utc("2026-11-27T09:00:00Z"));
 });
 
 test("day-of-month and day-of-week use OR semantics when both are restricted", () => {
-  // 2025-01-06 is a Thursday. Expression fires on the 1st OR on Mondays.
+  // 2026-11-26 is a Thursday. Expression fires on the 1st OR on Mondays.
   const spec = parseCron("0 0 1 * 1");
   assert.equal(spec.domRestricted, true);
   assert.equal(spec.dowRestricted, true);
-  // From 2025-01-06 the most recent match is Monday 2025-01-06.
-  assert.equal(previousCronOccurrence(spec, utc("2025-01-06T12:00:00Z")), utc("2025-01-06T00:00:00Z"));
+  // From 2026-11-26 the most recent match is Monday 2026-11-23.
+  assert.equal(previousCronOccurrence(spec, utc("2026-11-26T12:00:00Z")), utc("2026-11-23T00:00:00Z"));
 });
 
 test("recentCronOccurrences returns newest-first windows", () => {
   const spec = parseCron("0 0 * * *");
-  const now = utc("2025-01-06T12:00:00Z");
+  const now = utc("2026-11-26T12:00:00Z");
   const occurrences = recentCronOccurrences(spec, now, 3);
   assert.deepEqual(occurrences, [
-    utc("2025-01-06T00:00:00Z"),
-    utc("2025-01-06T00:00:00Z"),
-    utc("2025-01-06T00:00:00Z"),
+    utc("2026-11-26T00:00:00Z"),
+    utc("2026-11-25T00:00:00Z"),
+    utc("2026-11-24T00:00:00Z"),
   ]);
 });
 
 test("handles month boundaries and leap-day correctly", () => {
   const spec = parseCron("0 0 1 * *");
-  assert.equal(previousCronOccurrence(spec, utc("2025-01-06T00:00:00Z")), utc("2025-01-06T00:00:00Z"));
+  assert.equal(previousCronOccurrence(spec, utc("2026-03-15T00:00:00Z")), utc("2026-03-01T00:00:00Z"));
   // 2028 is a leap year; Feb 29 exists.
   const leap = parseCron("0 0 29 2 *");
-  assert.equal(previousCronOccurrence(leap, utc("2026-11-17T00:00:00Z")), utc("2026-11-17T00:00:00Z"));
+  assert.equal(previousCronOccurrence(leap, utc("2028-03-01T00:00:00Z")), utc("2028-02-29T00:00:00Z"));
 });
 
 interface CronInput {
@@ -138,9 +138,9 @@ function scheduledRuntime(spec: { cron?: string; intervalMs?: number; catchupWin
 
 test("runtime starts one deterministic run per cron occurrence", async () => {
   const runtime = scheduledRuntime({ cron: "0 0 * * *" });
-  const now = utc("2025-01-06T12:00:00Z");
+  const now = utc("2026-11-26T12:00:00Z");
   const started = await runtime.startDueScheduledWorkflows(now);
-  assert.deepEqual(started, [`scheduled:cron-job:1:${utc("2025-01-06T00:00:00Z")}`]);
+  assert.deepEqual(started, [`scheduled:cron-job:1:${utc("2026-11-26T00:00:00Z")}`]);
 
   // Re-running the same window is a duplicate and starts nothing new.
   const again = await runtime.startDueScheduledWorkflows(now);
@@ -149,20 +149,20 @@ test("runtime starts one deterministic run per cron occurrence", async () => {
 
 test("runtime backfills bounded catch-up windows for cron", async () => {
   const runtime = scheduledRuntime({ cron: "0 0 * * *", catchupWindows: 2 });
-  const now = utc("2025-01-06T12:00:00Z");
+  const now = utc("2026-11-26T12:00:00Z");
   const started = await runtime.startDueScheduledWorkflows(now);
   assert.deepEqual(started, [
-    `scheduled:cron-job:1:${utc("2025-01-06T00:00:00Z")}`,
-    `scheduled:cron-job:1:${utc("2025-01-06T00:00:00Z")}`,
-    `scheduled:cron-job:1:${utc("2025-01-06T00:00:00Z")}`,
+    `scheduled:cron-job:1:${utc("2026-11-26T00:00:00Z")}`,
+    `scheduled:cron-job:1:${utc("2026-11-25T00:00:00Z")}`,
+    `scheduled:cron-job:1:${utc("2026-11-24T00:00:00Z")}`,
   ]);
 });
 
 test("interval schedules still work and remain deterministic", async () => {
   const runtime = scheduledRuntime({ intervalMs: 60_000 });
-  const now = utc("2025-01-06T12:03:30Z");
+  const now = utc("2026-11-26T12:03:30Z");
   const started = await runtime.startDueScheduledWorkflows(now);
-  assert.deepEqual(started, [`scheduled:cron-job:1:${utc("2025-01-06T12:03:00Z")}`]);
+  assert.deepEqual(started, [`scheduled:cron-job:1:${utc("2026-11-26T12:03:00Z")}`]);
 });
 
 test("validation rejects schedules that set both cron and intervalMs", () => {
@@ -208,32 +208,32 @@ test("validation rejects an invalid cron expression", () => {
 
 test("cron windows are stable across a one-minute drift", () => {
   const spec = parseCron("*/15 * * * *");
-  const a = previousCronOccurrence(spec, utc("2025-01-06T12:14:59Z"));
-  const b = previousCronOccurrence(spec, utc("2025-01-06T12:15:00Z"));
-  assert.equal(a, utc("2025-01-06T12:00:00Z"));
-  assert.equal(b, utc("2025-01-06T12:15:00Z"));
+  const a = previousCronOccurrence(spec, utc("2026-11-26T12:14:59Z"));
+  const b = previousCronOccurrence(spec, utc("2026-11-26T12:15:00Z"));
+  assert.equal(a, utc("2026-11-26T12:00:00Z"));
+  assert.equal(b, utc("2026-11-26T12:15:00Z"));
   assert.ok(b - a === 15 * MINUTE);
 });
 
 test("nextCronOccurrence returns the next strictly-future firing", () => {
   const spec = parseCron("0 0 * * *");
-  const now = utc("2025-01-06T12:00:00Z");
-  assert.equal(nextCronOccurrence(spec, now), utc("2025-01-06T00:00:00Z"));
+  const now = utc("2026-11-26T12:00:00Z");
+  assert.equal(nextCronOccurrence(spec, now), utc("2026-11-27T00:00:00Z"));
   // inclusive includes a firing exactly on the boundary.
-  assert.equal(nextCronOccurrence(spec, utc("2025-01-06T00:00:00Z"), true), utc("2025-01-06T00:00:00Z"));
+  assert.equal(nextCronOccurrence(spec, utc("2026-11-26T00:00:00Z"), true), utc("2026-11-26T00:00:00Z"));
 });
 
 test("nextCronOccurrence crosses month and year boundaries", () => {
   const spec = parseCron("0 0 1 1 *"); // 00:00 on Jan 1
-  assert.equal(nextCronOccurrence(spec, utc("2025-01-06T12:00:00Z")), utc("2026-11-17T00:00:00Z"));
+  assert.equal(nextCronOccurrence(spec, utc("2026-11-26T12:00:00Z")), utc("2027-01-01T00:00:00Z"));
 });
 
 test("next and previous occurrences bracket the current time for a daily job", () => {
   const spec = parseCron("0 9 * * *");
-  const now = utc("2025-01-06T12:00:00Z");
+  const now = utc("2026-11-26T12:00:00Z");
   const prev = previousCronOccurrence(spec, now);
   const next = nextCronOccurrence(spec, now);
-  assert.equal(prev, utc("2025-01-06T09:00:00Z"));
-  assert.equal(next, utc("2025-01-06T09:00:00Z"));
+  assert.equal(prev, utc("2026-11-26T09:00:00Z"));
+  assert.equal(next, utc("2026-11-27T09:00:00Z"));
   assert.ok(prev < now && now < next);
 });
