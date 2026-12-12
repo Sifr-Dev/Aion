@@ -1,15 +1,1 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_4_5425)">
-<path d="M64 0H0V64H64V0Z" fill="#020307"/>
-<path d="M64 0H0V64H64V0Z" fill="#E8EDE9"/>
-<path d="M32 51.2C42.6039 51.2 51.2 42.6039 51.2 32C51.2 21.3961 42.6039 12.8 32 12.8C21.3961 12.8 12.8 21.3961 12.8 32C12.8 42.6039 21.3961 51.2 32 51.2Z" fill="#020307"/>
-<path d="M32 43.7333C38.4801 43.7333 43.7333 38.4801 43.7333 32C43.7333 25.5199 38.4801 20.2667 32 20.2667C25.5199 20.2667 20.2667 25.5199 20.2667 32C20.2667 38.4801 25.5199 43.7333 32 43.7333Z" fill="#E8EDE9"/>
-<path d="M35.7333 3.20001H28.2667V14.4H35.7333V3.20001Z" fill="#020307"/>
-<path d="M32 28.8C34.0619 28.8 35.7333 27.1285 35.7333 25.0667C35.7333 23.0048 34.0619 21.3333 32 21.3333C29.9381 21.3333 28.2667 23.0048 28.2667 25.0667C28.2667 27.1285 29.9381 28.8 32 28.8Z" fill="#E8EDE9"/>
-</g>
-<defs>
-<clipPath id="clip0_4_5425">
-<rect width="64" height="64" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="aion emblem"><rect x="2" y="2" width="96" height="96" rx="2" fill="#FFFFFF" stroke="#11131A" stroke-width="4"/><polygon points="24,18 76,18 50,50" fill="#0D0F17"/><polygon points="50,50 76,82 24,82" fill="#2346F5"/><circle cx="50" cy="50" r="6" fill="#DC3522"/></svg>
