@@ -179,18 +179,3 @@ The process crash test needs permission to spawn child processes. It uses a
 temporary directory, kills its own worker group, and removes the database on
 exit. It does not touch an existing database.
 
-## What the tests do not prove
-
-The crash test proves the journal and replay path for one process and one
-store. It does not prove behaviour under:
-
-- loss or corruption of the store itself;
-- a downstream system that ignores the idempotency key;
-- a step that applies an effect without a key;
-- a non-deterministic step whose second attempt observes different external
-  state;
-- network partitions between workers and PostgreSQL;
-- long-running soak or fault-injection matrices.
-
-Those are limits of the design and of the current test suite, not hidden
-assumptions. `docs/limits.md` describes the consequences.
