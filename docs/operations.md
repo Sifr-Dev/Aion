@@ -282,6 +282,3 @@ accept the abort signal. Recovery should be exercised with a process kill, not
 only with a thrown exception. `compensation_failed` should page a human. The
 store needs backup, retention and failover appropriate to the business.
 
-Aion does not supply those deployment properties. It supplies the journal,
-replay and fencing that make them possible. `docs/limits.md` lists what the
-library cannot guarantee.

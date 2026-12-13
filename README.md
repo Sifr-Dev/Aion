@@ -213,31 +213,6 @@ exactly-once only when the downstream system deduplicates on the supplied
 idempotency key. That is the contract, and it is why every side-effecting step
 should set one.
 
-## What it does not do
-
-- It does not make third-party effects exactly-once. A crash can happen after
-  a provider applies an effect and before Aion records the outcome. The next
-  attempt uses the same key; the provider must reject or collapse the
-  duplicate.
-- It does not provide distributed consensus. SQLite serialises writers on one
-  file. PostgreSQL serialises through one database cluster. If that store is
-  unavailable or split, Aion has no second consensus layer and no
-  multi-region failover.
-- It does not migrate in-flight runs automatically. A definition may opt in
-  with `migratesFrom`, and adoption is refused when a live or compensable step
-  is missing. Without that opt-in, the exact `name@version` must be deployed.
-- It does not make a retried step deterministic. The journal preserves the
-  output of an attempt that completed. If a step reads the clock, a random
-  value or mutable external state and then fails, its next attempt may observe
-  different values. Put such reads in durable inputs or completed steps.
-- It does not compact history. Snapshots speed up reads, but events are never
-  truncated, so storage grows with run length.
-- It does not schedule outside UTC. Cron expressions are five-field and
-  evaluated in UTC.
-- It does not ship a hosted operations UI. The order-system console is a demo
-  with a single operator token, not a multi-tenant product.
-- It does not publish images, binaries, Helm charts or Terraform modules.
-
 ## Storage backends
 
 | Backend | Use it for | Coordination |
@@ -329,22 +304,10 @@ These are single-run observations on one host, used as regression baselines.
 [docs/benchmarks.md](docs/benchmarks.md) has adoption and append latency,
 methodology and reproduction steps.
 
-## Limits
-
-The design centre is a single durable store that every worker can reach.
-SQLite covers one node. PostgreSQL covers one cluster. Aion does not attempt
-to survive loss of that store, and it does not offer consensus across stores.
-Replay can restore journaled state, but it cannot tell whether an external
-effect happened during the crash window; the idempotency key is the only
-defence. A retried step that depends on wall-clock time or randomness is not
-deterministic. Storage grows with history because events are never truncated.
-[docs/limits.md](docs/limits.md) covers each of these precisely.
-
 ## Documentation
 
 - [Architecture](docs/architecture.md)
 - [Verification](docs/verification.md)
-- [Limits](docs/limits.md)
 - [Operations](docs/operations.md)
 - [Benchmarks](docs/benchmarks.md)
 - [Core package](packages/core/README.md)
