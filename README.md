@@ -320,6 +320,6 @@ methodology and reproduction steps.
 
 ## License
 
-MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
+MIT. Copyright (c) 2026 Mohamed Salahi. See [LICENSE](LICENSE).
 
-Author: Mohamed Salahy
+Author: Mohamed Salahi
