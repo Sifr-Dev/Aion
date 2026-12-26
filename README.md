@@ -128,7 +128,7 @@ journal after the kill: 5 events
   4  step.succeeded reserve-inventory attempt=1
   5  step.started charge-card attempt=1
 
-phase 2: fresh worker adopts the run
+worker 2: fresh worker adopts the run
   {"seq":6,"type":"step.interrupted","step":"charge-card","attempt":1}
   {"seq":7,"type":"step.started","step":"charge-card","attempt":2}
   {"seq":8,"type":"step.succeeded","step":"charge-card","attempt":2}
@@ -316,7 +316,7 @@ methodology and reproduction steps.
 - [CLI](packages/cli/README.md)
 - [Order-system demo](examples/order-system/README.md)
 
-<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/aion/">Aion</a> · part of <a href="https://sifr.is-a.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://salahi.dev/work/aion">Aion</a> · part of <a href="https://salahi.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
 
 ## License
 

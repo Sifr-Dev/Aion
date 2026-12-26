@@ -44,6 +44,6 @@ const journal = new SqliteJournal({
 
 ## الترخيص
 
-MIT. حقوق النشر (c) 2026 Mohamed Salahy. راجع [LICENSE](LICENSE).
+MIT. حقوق النشر (c) 2026 Mohamed Abdullah Salahi. راجع [LICENSE](LICENSE).
 
 </div>

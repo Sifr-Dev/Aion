@@ -49,4 +49,4 @@ Use `@aion/sqlite` for embedded durable storage or `@aion/postgres` for distribu
 
 ## License
 
-MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
+MIT. Copyright (c) 2026 Mohamed Abdullah Salahi. See [LICENSE](LICENSE).

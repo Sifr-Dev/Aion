@@ -88,7 +88,7 @@ journal after the kill: 5 events
   4  step.succeeded reserve-inventory attempt=1
   5  step.started charge-card attempt=1
 
-phase 2: fresh worker adopts the run
+worker 2: fresh worker adopts the run
   {"seq":6,"type":"step.interrupted","step":"charge-card","attempt":1}
   {"seq":7,"type":"step.started","step":"charge-card","attempt":2}
   {"seq":8,"type":"step.succeeded","step":"charge-card","attempt":2}

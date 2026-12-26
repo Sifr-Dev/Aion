@@ -57,4 +57,4 @@ aion leases --postgres "$DATABASE_URL"
 
 ## License
 
-MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
+MIT. Copyright (c) 2026 Mohamed Abdullah Salahi. See [LICENSE](LICENSE).

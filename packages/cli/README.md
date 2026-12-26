@@ -42,4 +42,4 @@ Workflow modules must export `workflows`, a workflow array, or a default workflo
 
 ## License
 
-MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
+MIT. Copyright (c) 2026 Mohamed Abdullah Salahi. See [LICENSE](LICENSE).

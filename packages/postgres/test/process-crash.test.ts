@@ -54,7 +54,7 @@ postgresTest("a SIGKILLed worker's run is adopted without duplicating the extern
   const admin = new pg.Client({ connectionString });
   await admin.connect();
 
-  // Phase 1: a worker starts the workflow and applies the external effect,
+  // First worker: starts the workflow and applies the external effect,
   // then is SIGKILLed before the outcome reaches the journal.
   const first = spawnCrashWorker({
     AION_POSTGRES_TEST_URL: connectionString as string,
@@ -75,7 +75,7 @@ postgresTest("a SIGKILLed worker's run is adopted without duplicating the extern
   killProcessTree(first.child);
   await waitForExit(first.child, 5_000);
 
-  // Phase 2: an independent process adopts the orphaned run and finishes it.
+  // Second worker: an independent process adopts the orphaned run and finishes it.
   const adopter = spawnCrashWorker({
     AION_POSTGRES_TEST_URL: connectionString as string,
     CRASH_RUN_ID: runId,

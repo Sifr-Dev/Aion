@@ -127,7 +127,7 @@ Replay has three rules:
 3. A terminal run is not scheduled. A terminal projection is returned as is.
 
 The runtime loads the journal on every scheduling iteration. An in-flight run
-can therefore be adopted by another process without a handoff protocol: the
+can therefore be adopted by another process without an explicit takeover protocol: the
 new process sees the same plan, the same step statuses and the same outputs.
 
 Snapshots are an optimization, not a second source of truth. A snapshot stores

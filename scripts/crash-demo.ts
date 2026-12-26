@@ -81,12 +81,12 @@ async function main(): Promise<void> {
   console.log("");
 
   const first = spawnWorker("run");
-  console.log(`phase 1: worker pid ${first.pid} started`);
+  console.log(`worker 1: worker pid ${first.pid} started`);
   await waitForEffect(20_000);
   console.log("payment effect applied; the worker is hanging before journaling the outcome");
   killProcessTree(first);
   await waitForExit(first, 5_000);
-  console.log("phase 1: worker killed with SIGKILL");
+  console.log("worker 1: worker killed with SIGKILL");
   console.log("");
 
   const journal = new SqliteJournal(databaseFile);
@@ -105,7 +105,7 @@ async function main(): Promise<void> {
   await journal.close();
   console.log("");
 
-  console.log("phase 2: fresh worker adopts the run");
+  console.log("worker 2: fresh worker adopts the run");
   const adopter = spawnWorker("adopt");
   let stdout = "";
   let stderr = "";

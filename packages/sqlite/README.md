@@ -42,4 +42,4 @@ The adapter uses `better-sqlite3`, a mature embedded SQLite client. It is best s
 
 ## License
 
-MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
+MIT. Copyright (c) 2026 Mohamed Abdullah Salahi. See [LICENSE](LICENSE).

@@ -93,9 +93,9 @@ Aion crash reclamation demo
 run id: demo-d5b53270
 database: ~/.cache/aion-tmp/aion-crash-demo-2M3MUA/journal.db
 
-phase 1: worker pid 3988652 started
+worker 1: worker pid 3988652 started
 payment effect applied; the worker is hanging before journaling the outcome
-phase 1: worker killed with SIGKILL
+worker 1: worker killed with SIGKILL
 
 journal after the kill: 5 events
   1  run.created
@@ -106,7 +106,7 @@ journal after the kill: 5 events
 projected status: running
 projected steps: {"reserve-inventory":"succeeded","charge-card":"running","ship-order":"pending","notify-customer":"pending"}
 
-phase 2: fresh worker adopts the run
+worker 2: fresh worker adopts the run
 replay-before: {"eventCount":5,"status":"running","steps":{"reserve-inventory":"succeeded","charge-card":"running","ship-order":"pending","notify-customer":"pending"}}
   {"seq":6,"type":"step.interrupted","step":"charge-card","attempt":1}
   {"seq":7,"type":"step.started","step":"charge-card","attempt":2}
